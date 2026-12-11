@@ -258,11 +258,18 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     el: '#vl',
     items: first,
     height: ITEM_H,
-    rowsBefore: 4,
-    rowsAfter: 6,
+    rowsBefore: 8,
+    rowsAfter: 10,
     renderExternal: renderExternal,
   });
   totalEl.textContent = '（' + first.length.toLocaleString('en-US') + '）';
+
+  function relayout() { if (vl) vl.update(); }
+  requestAnimationFrame(relayout);
+  window.addEventListener('load', relayout);
+  window.addEventListener('resize', relayout);
+  window.addEventListener('orientationchange', function () { setTimeout(relayout, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   emptyEl.hidden = first.length > 0;
   listEl.style.display = first.length ? '' : 'none';
 
