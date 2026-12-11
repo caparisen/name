@@ -3,6 +3,7 @@ import Sheet from 'framework7/components/sheet';
 import VirtualList from 'framework7/components/virtual-list';
 import Range from 'framework7/components/range';
 import Toggle from 'framework7/components/toggle';
+import Panel from 'framework7/components/panel';
 import 'framework7/css';
 import 'framework7/components/sheet/css';
 import 'framework7/components/range/css';
@@ -10,9 +11,10 @@ import 'framework7/components/toggle/css';
 import 'framework7/components/virtual-list/css';
 import 'framework7/components/grid/css';
 import 'framework7/components/typography/css';
+import 'framework7/components/panel/css';
 import pool from './pool.js';
 
-Framework7.use([Sheet, VirtualList, Range, Toggle]);
+Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
 
 (function () {
   'use strict';
@@ -82,7 +84,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
       t1: [], t2: [],
       smin: DOMS.smin, smax: DOMS.smax,
       tmin: DOMS.tmin, tmax: DOMS.tmax,
-      noPoly: true,
       onlyFav: false,
       ban: new Set()
     };
@@ -98,7 +99,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
     if (ST.t1.length || ST.t2.length) q.push('t=' + ST.t1.join('') + ',' + ST.t2.join(''));
     if (ST.smin !== DOMS.smin || ST.smax !== DOMS.smax) q.push('s=' + ST.smin + '-' + ST.smax);
     if (ST.tmin !== DOMS.tmin || ST.tmax !== DOMS.tmax) q.push('c=' + ST.tmin + '-' + ST.tmax);
-    if (!ST.noPoly) q.push('poly=0');
     if (ST.ban.size) q.push('b=' + Array.from(ST.ban).join(''));
     return q.join('&');
   }
@@ -146,7 +146,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
       var c = readPair(sp.get('c'), DOMS.tmin, DOMS.tmax);
       ST.tmin = c[0]; ST.tmax = c[1];
     }
-    if (sp.get('poly') === '0') ST.noPoly = false;
     if (sp.has('b')) {
       sp.get('b').split('').forEach(function (ch) { if (BY_CHAR[ch]) ST.ban.add(ch); });
     }
@@ -154,12 +153,11 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
 
   /* ---------- filter ---------- */
   function compute() {
-    var ban = ST.ban, noPoly = ST.noPoly;
+    var ban = ST.ban;
     var wood = [], fire = [], i, c;
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
       if (ban.has(c.c)) continue;
-      if (noPoly && c.poly) continue;
       if (c.s < ST.smin || c.s > ST.smax) continue;
       (c.el === 'm' ? wood : fire).push(c);
     }
@@ -344,7 +342,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
 
   function syncUI() {
     paintSegs();
-    document.getElementById('nopoly').checked = ST.noPoly;
     document.getElementById('onlyfav').checked = ST.onlyFav;
     showRange();
     if (sRange) {
@@ -384,10 +381,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
     }
   });
 
-  document.getElementById('nopoly').addEventListener('change', function (e) {
-    ST.noPoly = e.target.checked;
-    apply(true);
-  });
   document.getElementById('onlyfav').addEventListener('change', function (e) {
     ST.onlyFav = e.target.checked;
     apply(true, true);
@@ -408,6 +401,11 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
     renderGrid();
     apply(true);
   });
+  document.getElementById('btn-poly').addEventListener('click', function () {
+    for (var i = 0; i < CHARS.length; i++) if (CHARS[i].poly) ST.ban.add(CHARS[i].c);
+    renderGrid();
+    apply(true);
+  });
   document.getElementById('btn-clearban').addEventListener('click', function () {
     ST.ban.clear();
     renderGrid();
@@ -425,6 +423,41 @@ Framework7.use([Sheet, VirtualList, Range, Toggle]);
     sheet.close();
   });
   sheet.on('opened', initRanges);
+
+  /* ---------- navbar: scroll to top ---------- */
+  document.getElementById('navbar').addEventListener('click', function (e) {
+    if (e.target.closest('.link')) return;
+    contentEl.scrollTop = 0;
+    if (contentEl.scrollTo) contentEl.scrollTo(0, 0);
+  });
+
+  /* ---------- favorites panel ---------- */
+  var favListEl = document.querySelector('#fav-list ul');
+  var favEmptyEl = document.getElementById('fav-empty');
+
+  function renderFavList() {
+    var names = Array.from(FAV);
+    favListEl.innerHTML = names.map(function (n) {
+      return '<li><div class="item-content"><div class="item-inner">' +
+        '<div class="item-title">黄' + n + '</div>' +
+        '<div class="item-after"><a class="link fav-del" data-n="' + n + '">移除</a></div>' +
+        '</div></div></li>';
+    }).join('');
+    favEmptyEl.hidden = names.length > 0;
+  }
+
+  document.getElementById('open-fav').addEventListener('click', function () {
+    renderFavList();
+    app.panel.open('#fav-panel');
+  });
+  favListEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.fav-del');
+    if (!b) return;
+    FAV.delete(b.getAttribute('data-n'));
+    saveFav();
+    renderFavList();
+    apply(false, true);
+  });
 
   syncUI();
 })();

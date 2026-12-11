@@ -15,17 +15,38 @@
 <div id="app">
   <div class="view view-main view-init">
     <div class="page">
-      <div class="navbar">
+      <div class="navbar" id="navbar">
         <div class="navbar-bg"></div>
         <div class="navbar-inner">
+          <div class="left"><span class="cnt" id="total">0</span></div>
           <div class="title">黄姓取名</div>
-          <div class="right"><a class="link" id="open-filter">筛选</a></div>
+          <div class="right">
+            <a class="link" id="open-fav">收藏</a>
+            <a class="link" id="open-filter">筛选</a>
+          </div>
         </div>
       </div>
       <div class="page-content" id="content">
-        <div class="list-group-title" id="total">0 个组合</div>
         <div class="list virtual-list media-list list-strong" id="vl"></div>
         <div class="block" id="empty" hidden>没有符合条件的组合</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-right panel-cover" id="fav-panel">
+    <div class="view">
+      <div class="page">
+        <div class="navbar">
+          <div class="navbar-bg"></div>
+          <div class="navbar-inner">
+            <div class="title">收藏</div>
+            <div class="right"><a class="link panel-close">关闭</a></div>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="list list-strong media-list" id="fav-list"><ul></ul></div>
+          <div class="block" id="fav-empty">还没有收藏</div>
+        </div>
       </div>
     </div>
   </div>
@@ -50,7 +71,7 @@
           </div>
         </div>
 
-                <div class="block-title">声调 · 第一字</div>
+        <div class="block-title">声调 · 第一字</div>
         <div class="block block-strong">
           <div class="segmented" data-k="t1">
             <button class="button button-outline button-large-ios" data-v="0">不限</button>
@@ -72,8 +93,6 @@
           </div>
         </div>
 
-        
-
         <div class="block-title">笔画</div>
         <div class="block block-strong">
           <div class="tone-row"><span>单字</span><b class="rv" id="sv">–</b></div>
@@ -94,16 +113,6 @@
                 </div>
               </div>
             </li>
-            <li>
-              <div class="item-content">
-                <div class="item-inner">
-                  <div class="item-title">排除多音字</div>
-                  <div class="item-after">
-                    <label class="toggle"><input type="checkbox" id="nopoly" checked><span class="toggle-icon"></span></label>
-                  </div>
-                </div>
-              </div>
-            </li>
           </ul>
         </div>
 
@@ -115,6 +124,9 @@
         <div class="block">
           <div class="grid grid-cols-2 grid-gap">
             <button class="button button-small button-outline" id="btn-fem">屏蔽偏女性字</button>
+            <button class="button button-small button-outline" id="btn-poly">屏蔽所有多音字</button>
+          </div>
+          <div class="grid grid-cols-1 grid-gap" style="margin-top:8px">
             <button class="button button-small button-outline" id="btn-clearban">清空屏蔽的字</button>
           </div>
         </div>
