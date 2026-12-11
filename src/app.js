@@ -1,3 +1,13 @@
+import Framework7 from 'framework7/lite';
+import Sheet from 'framework7/components/sheet';
+import VirtualList from 'framework7/components/virtual-list';
+import Range from 'framework7/components/range';
+import Toggle from 'framework7/components/toggle';
+import 'framework7/css';
+import pool from './pool.js';
+
+Framework7.use([Sheet, VirtualList, Range, Toggle]);
+
 (function () {
   'use strict';
 
@@ -17,7 +27,7 @@
     swipeToClose: false,
   });
 
-  var CHARS = window.POOL.map(function (r) {
+  var CHARS = pool.map(function (r) {
     return { c: r[0], el: r[1], s: r[2], py: r[3], t: r[4], poly: !!r[5], fem: !!r[6], m: r[7] };
   });
   var BY_CHAR = {};

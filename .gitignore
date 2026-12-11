@@ -1,4 +1,3 @@
 node_modules/
+dist/
 .work/
-package.json
-package-lock.json
