@@ -26,5 +26,6 @@ button, input, textarea, select { font-family: inherit; }
     font-weight: bold;
 }
 
-.navbar .cnt { font-size: 12px; color: #8e8e93; }
+.navbar .brand { font-size: 17px; font-weight: 600; color: #000; }
+.navbar .cnt { font-size: 12px; color: #8e8e93; margin-left: 4px; }
 .media-list .item-title, #grid .button { font-weight: 700; }
