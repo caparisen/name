@@ -264,8 +264,12 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
   });
   totalEl.textContent = '（' + first.length.toLocaleString('en-US') + '）';
 
-  function relayout() { if (vl) vl.update(); }
-  requestAnimationFrame(relayout);
+  function relayout() {
+    if (!vl) return;
+    vl.setListSize();
+    vl.update();
+  }
+  [0, 300, 1000].forEach(function (t) { setTimeout(relayout, t); });
   window.addEventListener('load', relayout);
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', function () { setTimeout(relayout, 200); });
