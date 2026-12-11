@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chocolate-classical-sans@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/work-sans@5.3.0/index.css">
-<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=19">
-<link rel="stylesheet" href="css/app.css?v=19">
+<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=20">
+<link rel="stylesheet" href="css/app.css?v=20">
 </head>
 <body>
 <div id="app">
@@ -48,7 +48,7 @@
             <button class="button button-outline button-large-ios" data-k="fm">火+木</button>
             <button class="button button-outline button-large-ios" data-k="mf">木+火</button>
             <button class="button button-outline button-large-ios" data-k="mm">木+木</button>
-            <button class="button button-outline button-large-ios" data-k="sg">单字·木</button>
+            <button class="button button-outline button-large-ios" data-k="sg">单个木字</button>
           </div>
         </div>
 
@@ -56,10 +56,10 @@
         <div class="block block-strong">
           <div class="segmented" data-k="t1">
             <button class="button button-outline button-large-ios" data-v="0">不限</button>
-            <button class="button button-outline button-large-ios" data-v="1">ˉ</button>
-            <button class="button button-outline button-large-ios" data-v="2">ˊ</button>
-            <button class="button button-outline button-large-ios" data-v="3">ˇ</button>
-            <button class="button button-outline button-large-ios" data-v="4">ˋ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="4">ˋ</button>
           </div>
         </div>
 
@@ -67,10 +67,10 @@
         <div class="block block-strong">
           <div class="segmented" data-k="t2">
             <button class="button button-outline button-large-ios" data-v="0">不限</button>
-            <button class="button button-outline button-large-ios" data-v="1">ˉ</button>
-            <button class="button button-outline button-large-ios" data-v="2">ˊ</button>
-            <button class="button button-outline button-large-ios" data-v="3">ˇ</button>
-            <button class="button button-outline button-large-ios" data-v="4">ˋ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="4">ˋ</button>
           </div>
         </div>
 
@@ -109,14 +109,15 @@
           </ul>
         </div>
 
-        <div class="block-title">禁用字</div>
-        <div class="block block-strong">
+        <div class="block-title">候选字</div>
+        <div class="block ">
+          <div class="block-header">点击屏蔽单个字</div>
           <div class="grid grid-cols-9 grid-gap" id="grid"></div>
         </div>
         <div class="block">
           <div class="grid grid-cols-2 grid-gap">
-            <button class="button button-small button-outline" id="btn-fem">加入偏女性字</button>
-            <button class="button button-small button-outline" id="btn-clearban">清空禁用</button>
+            <button class="button button-small button-outline" id="btn-fem">屏蔽偏女性字</button>
+            <button class="button button-small button-outline" id="btn-clearban">清空屏蔽的字</button>
           </div>
         </div>
         <div class="block"></div>
@@ -125,8 +126,8 @@
   </div>
 </div>
 
-<script src="vendor/framework7-bundle.min.js?v=19"></script>
-<script src="js/data.js?v=19"></script>
-<script src="js/app.js?v=19"></script>
+<script src="vendor/framework7-bundle.min.js?v=20"></script>
+<script src="js/data.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>

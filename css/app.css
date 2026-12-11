@@ -20,3 +20,8 @@ button, input, textarea, select { font-family: inherit; }
 
 /* 9 列网格里按钮不能带左右内边距 */
 .grid .button { padding: 0; }
+
+.enlarged-text {
+    font-size: 35px;
+    font-weight: bold;
+}
