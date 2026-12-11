@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chocolate-classical-sans@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/work-sans@5.3.0/index.css">
-<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=12">
-<link rel="stylesheet" href="css/app.css?v=12">
+<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=18">
+<link rel="stylesheet" href="css/app.css?v=18">
 </head>
 <body>
 <div id="app">
@@ -44,29 +44,37 @@
       <div class="page-content">
         <div class="block-title">组合方式</div>
         <div class="block block-strong">
-          <div class="chip" data-k="fm"><div class="chip-label">火+木</div></div>
-          <div class="chip" data-k="mf"><div class="chip-label">木+火</div></div>
-          <div class="chip" data-k="mm"><div class="chip-label">木+木</div></div>
-          <div class="chip" data-k="sg"><div class="chip-label">单字·木</div></div>
+          <div class="segmented" id="patterns">
+            <button class="button button-outline button-large-ios" data-k="fm">火+木</button>
+            <button class="button button-outline button-large-ios" data-k="mf">木+火</button>
+            <button class="button button-outline button-large-ios" data-k="mm">木+木</button>
+            <button class="button button-outline button-large-ios" data-k="sg">单字·木</button>
+          </div>
         </div>
 
-        <div class="block-title">声调</div>
+                <div class="block-title">声调 · 第一字</div>
         <div class="block block-strong">
-          <div class="tone-row"><span>第一字</span>
-            <div class="chip" data-k="t1" data-v="0"><div class="chip-label">不限</div></div>
-            <div class="chip tchip" data-k="t1" data-v="1"><div class="chip-label">ˉ</div></div>
-            <div class="chip tchip" data-k="t1" data-v="2"><div class="chip-label">ˊ</div></div>
-            <div class="chip tchip" data-k="t1" data-v="3"><div class="chip-label">ˇ</div></div>
-            <div class="chip tchip" data-k="t1" data-v="4"><div class="chip-label">ˋ</div></div>
-          </div>
-          <div class="tone-row"><span>第二字</span>
-            <div class="chip" data-k="t2" data-v="0"><div class="chip-label">不限</div></div>
-            <div class="chip tchip" data-k="t2" data-v="1"><div class="chip-label">ˉ</div></div>
-            <div class="chip tchip" data-k="t2" data-v="2"><div class="chip-label">ˊ</div></div>
-            <div class="chip tchip" data-k="t2" data-v="3"><div class="chip-label">ˇ</div></div>
-            <div class="chip tchip" data-k="t2" data-v="4"><div class="chip-label">ˋ</div></div>
+          <div class="segmented" data-k="t1">
+            <button class="button button-outline button-large-ios" data-v="0">不限</button>
+            <button class="button button-outline button-large-ios" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios" data-v="4">ˋ</button>
           </div>
         </div>
+
+        <div class="block-title">声调 · 第二字</div>
+        <div class="block block-strong">
+          <div class="segmented" data-k="t2">
+            <button class="button button-outline button-large-ios" data-v="0">不限</button>
+            <button class="button button-outline button-large-ios" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios" data-v="4">ˋ</button>
+          </div>
+        </div>
+
+        
 
         <div class="block-title">笔画</div>
         <div class="block block-strong">
@@ -117,8 +125,8 @@
   </div>
 </div>
 
-<script src="vendor/framework7-bundle.min.js?v=12"></script>
-<script src="js/data.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
+<script src="vendor/framework7-bundle.min.js?v=18"></script>
+<script src="js/data.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

@@ -292,18 +292,23 @@
     });
   }
 
-  /* ---------- chips ---------- */
-  function paintChips() {
-    var els = document.querySelectorAll('.chip[data-k]');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      var k = el.getAttribute('data-k');
-      var v = el.getAttribute('data-v');
-      var on;
-      if (v === null) on = !!ST.p[k];
-      else if (+v === 0) on = ST[k].length === 0;
-      else on = ST[k].indexOf(+v) >= 0;
-      el.classList.toggle('chip-on', on);
+  /* ---------- segmented controls ---------- */
+  function paintSegs() {
+    var segs = document.querySelectorAll('.segmented');
+    for (var s = 0; s < segs.length; s++) {
+      var box = segs[s];
+      var k = box.getAttribute('data-k');
+      var btns = box.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        var bk = b.getAttribute('data-k');
+        var v = b.getAttribute('data-v');
+        var on;
+        if (bk) on = !!ST.p[bk];
+        else if (+v === 0) on = ST[k].length === 0;
+        else on = ST[k].indexOf(+v) >= 0;
+        b.classList.toggle('button-active', on);
+      }
     }
   }
 
@@ -314,15 +319,15 @@
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
       cls = ST.ban.has(c.c)
-        ? 'button button-small button-outline off'
-        : 'button button-small button-outline ' + (c.el === 'm' ? 'cm' : 'cf');
+        ? 'button button-small button-fill'
+        : 'button button-small button-outline';
       h += '<button class="' + cls + '" data-c="' + c.c + '">' + c.c + '</button>';
     }
     gridEl.innerHTML = h;
   }
 
   function syncUI() {
-    paintChips();
+    paintSegs();
     document.getElementById('nopoly').checked = ST.noPoly;
     document.getElementById('onlyfav').checked = ST.onlyFav;
     showRange();
@@ -335,20 +340,22 @@
 
   /* ---------- events ---------- */
   document.getElementById('sheet').addEventListener('click', function (e) {
-    var chip = e.target.closest('.chip');
-    if (chip) {
-      var k = chip.getAttribute('data-k');
-      var v = chip.getAttribute('data-v');
-      if (v === null) {
-        ST.p[k] = !ST.p[k];
-      } else if (+v === 0) {
-        ST[k] = [];
+    var btn = e.target.closest('.segmented .button');
+    if (btn) {
+      var bk = btn.getAttribute('data-k');
+      if (bk) {
+        ST.p[bk] = !ST.p[bk];
       } else {
-        var i = ST[k].indexOf(+v);
-        if (i >= 0) ST[k].splice(i, 1); else ST[k].push(+v);
-        ST[k].sort();
+        var k = btn.closest('.segmented').getAttribute('data-k');
+        var v = +btn.getAttribute('data-v');
+        if (v === 0) ST[k] = [];
+        else {
+          var i = ST[k].indexOf(v);
+          if (i >= 0) ST[k].splice(i, 1); else ST[k].push(v);
+          ST[k].sort();
+        }
       }
-      paintChips();
+      paintSegs();
       apply(true);
       return;
     }

@@ -7,20 +7,15 @@
 button, input, textarea, select { font-family: inherit; }
 
 .filter-sheet { --f7-sheet-height: 88%; }
-.filter-sheet .toolbar { background: #fff; }
+.filter-sheet .toolbar { background: var(--f7-sheet-bg-color); }
 
 /* F7 的 virtual-list.css 是空的；renderExternal 需要自己定位每行 */
 .virtual-list > ul { position: relative; }
 .virtual-list li { position: absolute; left: 0; top: 0; width: 100%; height: 72px; }
 
-/* F7 没有 chip 选中态 */
-.chip.chip-on { background: #17191c; border-color: #17191c; color: #fff; }
-.chip.tchip .chip-label { font-size: 20px; line-height: 1; }
-
 /* 两处 label + 控件同一行的排版 */
 .tone-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .tone-row > span { flex: 0 0 auto; margin-right: 10px; }
-.tone-row .chip { margin: 0; }
 .tone-gap { margin-top: 18px; }
 .rv { margin-left: auto; font-variant-numeric: tabular-nums; }
 
