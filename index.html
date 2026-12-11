@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chocolate-classical-sans@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/work-sans@5.3.0/index.css">
-<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=4">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <div id="app">
@@ -30,93 +30,92 @@
   </div>
 
   <div class="sheet-modal filter-sheet" id="sheet">
-    <div class="toolbar">
+    <div class="toolbar toolbar-top">
       <div class="toolbar-inner">
         <a class="link" id="btn-reset">重置</a>
-        <div class="sheet-title">筛选</div>
+        <div class="title">筛选</div>
         <a class="link" id="btn-done">完成</a>
       </div>
     </div>
-    <div class="sheet-modal-inner sc" id="sheet-scroll">
-      <section class="sec">
-        <h3>组合方式</h3>
-        <div id="patterns">
-          <button class="pchip" data-k="fm">火+木</button>
-          <button class="pchip" data-k="mf">木+火</button>
-          <button class="pchip" data-k="mm">木+木</button>
-          <button class="pchip" data-k="sg">单字·木</button>
+    <div class="sheet-modal-inner">
+      <div class="page-content">
+        <div class="block-title">组合方式</div>
+        <div class="block block-strong">
+          <div class="chip" data-k="fm"><div class="chip-label">火+木</div></div>
+          <div class="chip" data-k="mf"><div class="chip-label">木+火</div></div>
+          <div class="chip" data-k="mm"><div class="chip-label">木+木</div></div>
+          <div class="chip" data-k="sg"><div class="chip-label">单字·木</div></div>
         </div>
-      </section>
 
-      <section class="sec">
-        <h3>声调</h3>
-        <div class="tone-row">
-          <span>第一字</span>
-          <div class="tchips" data-k="t1">
-            <button data-v="0">不限</button>
-            <button data-v="1">1</button>
-            <button data-v="2">2</button>
-            <button data-v="3">3</button>
-            <button data-v="4">4</button>
+        <div class="block-title">声调</div>
+        <div class="block block-strong">
+          <div class="tone-row"><span>第一字</span>
+            <div class="chip" data-k="t1" data-v="0"><div class="chip-label">不限</div></div>
+            <div class="chip" data-k="t1" data-v="1"><div class="chip-label">1</div></div>
+            <div class="chip" data-k="t1" data-v="2"><div class="chip-label">2</div></div>
+            <div class="chip" data-k="t1" data-v="3"><div class="chip-label">3</div></div>
+            <div class="chip" data-k="t1" data-v="4"><div class="chip-label">4</div></div>
+          </div>
+          <div class="tone-row"><span>第二字</span>
+            <div class="chip" data-k="t2" data-v="0"><div class="chip-label">不限</div></div>
+            <div class="chip" data-k="t2" data-v="1"><div class="chip-label">1</div></div>
+            <div class="chip" data-k="t2" data-v="2"><div class="chip-label">2</div></div>
+            <div class="chip" data-k="t2" data-v="3"><div class="chip-label">3</div></div>
+            <div class="chip" data-k="t2" data-v="4"><div class="chip-label">4</div></div>
           </div>
         </div>
-        <div class="tone-row">
-          <span>第二字</span>
-          <div class="tchips" data-k="t2">
-            <button data-v="0">不限</button>
-            <button data-v="1">1</button>
-            <button data-v="2">2</button>
-            <button data-v="3">3</button>
-            <button data-v="4">4</button>
+
+        <div class="block-title">笔画</div>
+        <div class="block block-strong">
+          <div class="tone-row"><span>单字</span><b class="rv" id="sv">–</b></div>
+          <div class="range-slider" id="s-range"></div>
+          <div class="tone-row" style="margin-top:18px"><span>两字合计</span><b class="rv" id="tv">–</b></div>
+          <div class="range-slider" id="t-range"></div>
+        </div>
+
+        <div class="list list-strong">
+          <ul>
+            <li>
+              <div class="item-content">
+                <div class="item-inner">
+                  <div class="item-title">只看收藏</div>
+                  <div class="item-after">
+                    <label class="toggle"><input type="checkbox" id="onlyfav"><span class="toggle-icon"></span></label>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="item-content">
+                <div class="item-inner">
+                  <div class="item-title">排除多音字</div>
+                  <div class="item-after">
+                    <label class="toggle"><input type="checkbox" id="nopoly" checked><span class="toggle-icon"></span></label>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="block-title">禁用字</div>
+        <div class="block block-strong">
+          <div class="grid grid-cols-9 grid-gap" id="grid"></div>
+        </div>
+        <div class="block">
+          <div class="grid grid-cols-2 grid-gap">
+            <button class="button button-small button-outline" id="btn-fem">加入偏女性字</button>
+            <button class="button button-small button-outline" id="btn-clearban">清空禁用</button>
           </div>
         </div>
-      </section>
-
-      <section class="sec">
-        <h3>笔画</h3>
-        <div class="fld">
-          <div class="fld-h"><span>单字</span><b id="sv">–</b></div>
-          <div class="dbl" id="s-dbl">
-            <div class="dbl-track"><i id="s-fill"></i></div>
-            <input type="range" class="rmin" id="smin" step="1">
-            <input type="range" class="rmax" id="smax" step="1">
-          </div>
-        </div>
-        <div class="fld">
-          <div class="fld-h"><span>两字合计</span><b id="tv">–</b></div>
-          <div class="dbl" id="t-dbl">
-            <div class="dbl-track"><i id="t-fill"></i></div>
-            <input type="range" class="rmin" id="tmin" step="1">
-            <input type="range" class="rmax" id="tmax" step="1">
-          </div>
-        </div>
-      </section>
-
-      <section class="sec">
-        <div class="line">
-          <span>只看收藏</span>
-          <label class="sw"><input type="checkbox" id="onlyfav"><i></i></label>
-        </div>
-        <div class="line">
-          <span>排除多音字</span>
-          <label class="sw"><input type="checkbox" id="nopoly" checked><i></i></label>
-        </div>
-      </section>
-
-      <section class="sec">
-        <h3>禁用字</h3>
-        <div class="chargrid" id="grid"></div>
-        <div class="quick">
-          <button id="btn-fem">加入偏女性字</button>
-          <button id="btn-clearban">清空禁用</button>
-        </div>
-      </section>
+        <div class="block" style="height:16px"></div>
+      </div>
     </div>
   </div>
 </div>
 
-<script src="vendor/framework7-bundle.min.js?v=4"></script>
-<script src="js/data.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="vendor/framework7-bundle.min.js?v=6"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

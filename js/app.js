@@ -3,7 +3,13 @@
 
   var ITEM_H = 74;
 
-  var app = new Framework7({ el: '#app', theme: 'ios' });
+  var app = new Framework7({
+    el: '#app',
+    theme: 'ios',
+    iosTranslucentBars: false,
+    iosTranslucentModals: false,
+    colors: { primary: '#17191c' }
+  });
   var sheet = app.sheet.create({
     el: '#sheet',
     backdrop: true,
@@ -30,7 +36,6 @@
     }
     DOMS.smin = mn;
     DOMS.smax = mx;
-
     mn = 999; mx = 0;
     function pair(a, b) { s = a.s + b.s; if (s < mn) mn = s; if (s > mx) mx = s; }
     for (i = 0; i < fire.length; i++) for (var j = 0; j < wood.length; j++) pair(fire[i], wood[j]);
@@ -39,7 +44,7 @@
     DOMS.tmax = mx;
   })();
 
-  /* ---------- favorites (localStorage) ---------- */
+  /* ---------- favorites ---------- */
   var FAV_KEY = 'huangname.fav.v1';
   var FAV = new Set();
   try {
@@ -67,7 +72,7 @@
     };
   }
 
-  /* ---------- url <-> state ---------- */
+  /* ---------- url ---------- */
   function mask() {
     return (ST.p.fm ? 1 : 0) | (ST.p.mf ? 2 : 0) | (ST.p.mm ? 4 : 0) | (ST.p.sg ? 8 : 0);
   }
@@ -106,7 +111,6 @@
   function fromQuery() {
     var sp;
     try { sp = new URLSearchParams(location.search); } catch (e) { return; }
-
     if (sp.has('p')) {
       var m = parseInt(sp.get('p'), 10);
       if (!isNaN(m) && m >= 0 && m <= 15) {
@@ -132,11 +136,10 @@
     }
   }
 
-  /* ---------- filtering ---------- */
+  /* ---------- filter ---------- */
   function compute() {
     var ban = ST.ban, noPoly = ST.noPoly;
     var wood = [], fire = [], i, c;
-
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
       if (ban.has(c.c)) continue;
@@ -144,59 +147,42 @@
       if (c.s < ST.smin || c.s > ST.smax) continue;
       (c.el === 'm' ? wood : fire).push(c);
     }
-
     function byTone(list, arr) {
       if (!arr.length) return list;
       var out = [], k;
       for (k = 0; k < list.length; k++) if (arr.indexOf(list[k].t) >= 0) out.push(list[k]);
       return out;
     }
-
     var w1 = byTone(wood, ST.t1), w2 = byTone(wood, ST.t2);
     var f1 = byTone(fire, ST.t1), f2 = byTone(fire, ST.t2);
-
     function keep(a, b) {
       var s = a.s + (b ? b.s : 0);
       if (b && (s < ST.tmin || s > ST.tmax)) return false;
       if (ST.onlyFav && !FAV.has(a.c + (b ? b.c : ''))) return false;
       return true;
     }
-
     var out = [], j, a, b;
     if (ST.p.fm) {
       for (i = 0; i < f1.length; i++) {
         a = f1[i];
-        for (j = 0; j < w2.length; j++) {
-          b = w2[j];
-          if (keep(a, b)) out.push([a, b, 0, a.s + b.s]);
-        }
+        for (j = 0; j < w2.length; j++) { b = w2[j]; if (keep(a, b)) out.push([a, b, 0, a.s + b.s]); }
       }
     }
     if (ST.p.mf) {
       for (i = 0; i < w1.length; i++) {
         a = w1[i];
-        for (j = 0; j < f2.length; j++) {
-          b = f2[j];
-          if (keep(a, b)) out.push([a, b, 1, a.s + b.s]);
-        }
+        for (j = 0; j < f2.length; j++) { b = f2[j]; if (keep(a, b)) out.push([a, b, 1, a.s + b.s]); }
       }
     }
     if (ST.p.mm) {
       for (i = 0; i < w1.length; i++) {
         a = w1[i];
-        for (j = 0; j < w2.length; j++) {
-          b = w2[j];
-          if (a !== b && keep(a, b)) out.push([a, b, 2, a.s + b.s]);
-        }
+        for (j = 0; j < w2.length; j++) { b = w2[j]; if (a !== b && keep(a, b)) out.push([a, b, 2, a.s + b.s]); }
       }
     }
     if (ST.p.sg) {
-      for (i = 0; i < w1.length; i++) {
-        a = w1[i];
-        if (keep(a, null)) out.push([a, null, 3, a.s]);
-      }
+      for (i = 0; i < w1.length; i++) { a = w1[i]; if (keep(a, null)) out.push([a, null, 3, a.s]); }
     }
-
     out.sort(function (x, y) {
       if (x[2] !== y[2]) return x[2] - y[2];
       return x[3] - y[3];
@@ -204,7 +190,7 @@
     return out;
   }
 
-  /* ---------- render ---------- */
+  /* ---------- result render ---------- */
   function tag(el) {
     return '<i class="it-tg ' + el + '">' + (el === 'm' ? '木' : '火') + '</i>';
   }
@@ -268,134 +254,114 @@
   emptyEl.hidden = first.length > 0;
   listEl.style.display = first.length ? '' : 'none';
 
-  /* ---------- controls ---------- */
-  var debounce = (function () {
-    var t = null;
-    return function (fn) {
-      clearTimeout(t);
-      t = setTimeout(fn, 160);
-    };
-  })();
+  /* ---------- F7 range ---------- */
+  var sRange = null, tRange = null;
+  var rvS = document.getElementById('sv');
+  var rvT = document.getElementById('tv');
 
+  function showRange() {
+    rvS.textContent = ST.smin + '–' + ST.smax;
+    rvT.textContent = ST.tmin + '–' + ST.tmax;
+  }
+
+  function initRanges() {
+    if (sRange) return;
+    sRange = app.range.create({
+      el: '#s-range',
+      min: DOMS.smin, max: DOMS.smax, step: 1, dual: true,
+      value: [ST.smin, ST.smax],
+      on: {
+        change: function (r) {
+          ST.smin = r.value[0];
+          ST.smax = r.value[1];
+          showRange();
+          apply(true);
+        }
+      }
+    });
+    tRange = app.range.create({
+      el: '#t-range',
+      min: DOMS.tmin, max: DOMS.tmax, step: 1, dual: true,
+      value: [ST.tmin, ST.tmax],
+      on: {
+        change: function (r) {
+          ST.tmin = r.value[0];
+          ST.tmax = r.value[1];
+          showRange();
+          apply(true);
+        }
+      }
+    });
+  }
+
+  /* ---------- chips ---------- */
+  function paintChips() {
+    var els = document.querySelectorAll('.chip[data-k]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var k = el.getAttribute('data-k');
+      var v = el.getAttribute('data-v');
+      var on;
+      if (v === null) on = !!ST.p[k];
+      else if (+v === 0) on = ST[k].length === 0;
+      else on = ST[k].indexOf(+v) >= 0;
+      el.classList.toggle('chip-on', on);
+    }
+  }
+
+  /* ---------- ban grid ---------- */
   var gridEl = document.getElementById('grid');
   function renderGrid() {
-    var h = '', i, c;
+    var h = '', i, c, cls;
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
-      h += '<button class="gc ' + c.el + (ST.ban.has(c.c) ? ' off' : '') + '" data-c="' + c.c + '">' + c.c + '</button>';
+      cls = ST.ban.has(c.c)
+        ? 'button button-small button-outline off'
+        : 'button button-small button-outline ' + (c.el === 'm' ? 'cm' : 'cf');
+      h += '<button class="' + cls + '" data-c="' + c.c + '">' + c.c + '</button>';
     }
     gridEl.innerHTML = h;
   }
 
-  function paintChips() {
-    var nodes = document.querySelectorAll('#patterns .pchip');
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].classList.toggle('on', !!ST.p[nodes[i].getAttribute('data-k')]);
-    }
-  }
-
-  function paintTones() {
-    var rows = document.querySelectorAll('.tchips');
-    for (var i = 0; i < rows.length; i++) {
-      var arr = ST[rows[i].getAttribute('data-k')];
-      var bs = rows[i].querySelectorAll('button');
-      for (var j = 0; j < bs.length; j++) {
-        var v = +bs[j].getAttribute('data-v');
-        bs[j].classList.toggle('on', v === 0 ? arr.length === 0 : arr.indexOf(v) >= 0);
-      }
-    }
-  }
-
-  function paintSlider(which) {
-    var lo = which === 's' ? DOMS.smin : DOMS.tmin;
-    var hi = which === 's' ? DOMS.smax : DOMS.tmax;
-    var a = which === 's' ? ST.smin : ST.tmin;
-    var b = which === 's' ? ST.smax : ST.tmax;
-    var minEl = document.getElementById(which + 'min');
-    var maxEl = document.getElementById(which + 'max');
-    var fill = document.getElementById(which + '-fill');
-    var lab = document.getElementById(which + 'v');
-    var span = hi - lo || 1;
-    minEl.min = maxEl.min = lo;
-    minEl.max = maxEl.max = hi;
-    minEl.value = a;
-    maxEl.value = b;
-    fill.style.left = ((a - lo) / span * 100) + '%';
-    fill.style.width = ((b - a) / span * 100) + '%';
-    fill.style.opacity = (a === lo && b === hi) ? '0' : '1';
-    lab.textContent = a + '–' + b;
-  }
-
   function syncUI() {
     paintChips();
-    paintTones();
-    paintSlider('s');
-    paintSlider('t');
     document.getElementById('nopoly').checked = ST.noPoly;
     document.getElementById('onlyfav').checked = ST.onlyFav;
+    showRange();
+    if (sRange) {
+      sRange.setValue([ST.smin, ST.smax]);
+      tRange.setValue([ST.tmin, ST.tmax]);
+    }
     renderGrid();
   }
 
-  document.getElementById('patterns').addEventListener('click', function (e) {
-    var b = e.target.closest('.pchip');
-    if (!b) return;
-    var k = b.getAttribute('data-k');
-    ST.p[k] = !ST.p[k];
-    b.classList.toggle('on', ST.p[k]);
-    apply(true);
-  });
-
-  var toneRows = document.querySelectorAll('.tchips');
-  for (var r = 0; r < toneRows.length; r++) {
-    (function (row) {
-      row.addEventListener('click', function (e) {
-        var b = e.target.closest('button');
-        if (!b) return;
-        var k = row.getAttribute('data-k');
-        var v = +b.getAttribute('data-v');
-        if (v === 0) ST[k] = [];
-        else {
-          var i = ST[k].indexOf(v);
-          if (i >= 0) ST[k].splice(i, 1);
-          else ST[k].push(v);
-          ST[k].sort();
-        }
-        paintTones();
-        apply(true);
-      });
-    })(toneRows[r]);
-  }
-
-  function bindSlider(which, kmin, kmax) {
-    var minEl = document.getElementById(which + 'min');
-    var maxEl = document.getElementById(which + 'max');
-
-    function onMove(e) {
-      var target = e.target;
-      var lo = which === 's' ? DOMS.smin : DOMS.tmin;
-      var hi = which === 's' ? DOMS.smax : DOMS.tmax;
-      var a = parseInt(minEl.value, 10);
-      var b = parseInt(maxEl.value, 10);
-      if (a > b) {
-        if (target === minEl) b = a; else a = b;
+  /* ---------- events ---------- */
+  document.getElementById('sheet').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (chip) {
+      var k = chip.getAttribute('data-k');
+      var v = chip.getAttribute('data-v');
+      if (v === null) {
+        ST.p[k] = !ST.p[k];
+      } else if (+v === 0) {
+        ST[k] = [];
+      } else {
+        var i = ST[k].indexOf(+v);
+        if (i >= 0) ST[k].splice(i, 1); else ST[k].push(+v);
+        ST[k].sort();
       }
-      if (a < lo) a = lo;
-      if (b > hi) b = hi;
-      ST[kmin] = a;
-      ST[kmax] = b;
-      minEl.value = a;
-      maxEl.value = b;
-      paintSlider(which);
-      debounce(function () { apply(true); });
+      paintChips();
+      apply(true);
+      return;
     }
-
-    minEl.addEventListener('input', onMove);
-    maxEl.addEventListener('input', onMove);
-    minEl.addEventListener('pointerdown', function () { minEl.style.zIndex = 4; });
-    maxEl.addEventListener('pointerdown', function () { maxEl.style.zIndex = 4; });
-  }
-  bindSlider('s', 'smin', 'smax');
-  bindSlider('t', 'tmin', 'tmax');
+    var gc = e.target.closest('#grid .button');
+    if (gc) {
+      var c = gc.getAttribute('data-c');
+      if (ST.ban.has(c)) ST.ban.delete(c); else ST.ban.add(c);
+      renderGrid();
+      apply(true);
+    }
+  });
 
   document.getElementById('nopoly').addEventListener('change', function (e) {
     ST.noPoly = e.target.checked;
@@ -404,15 +370,6 @@
   document.getElementById('onlyfav').addEventListener('change', function (e) {
     ST.onlyFav = e.target.checked;
     apply(true, true);
-  });
-
-  gridEl.addEventListener('click', function (e) {
-    var b = e.target.closest('.gc');
-    if (!b) return;
-    var c = b.getAttribute('data-c');
-    if (ST.ban.has(c)) { ST.ban.delete(c); b.classList.remove('off'); }
-    else { ST.ban.add(c); b.classList.add('off'); }
-    apply(true);
   });
 
   listEl.addEventListener('click', function (e) {
@@ -430,25 +387,23 @@
     renderGrid();
     apply(true);
   });
-
   document.getElementById('btn-clearban').addEventListener('click', function () {
     ST.ban.clear();
     renderGrid();
     apply(true);
   });
-
   document.getElementById('btn-reset').addEventListener('click', function () {
     resetState();
     syncUI();
     apply(true);
   });
-
   document.getElementById('open-filter').addEventListener('click', function () {
     sheet.open();
   });
   document.getElementById('btn-done').addEventListener('click', function () {
     sheet.close();
   });
+  sheet.on('opened', initRanges);
 
   syncUI();
 })();
