@@ -10,21 +10,24 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chocolate-classical-sans@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/work-sans@5.3.0/index.css">
-<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=6">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="vendor/framework7-bundle.min.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=8">
 </head>
 <body>
 <div id="app">
   <div class="view view-main view-init">
     <div class="page">
+      <div class="navbar">
+        <div class="navbar-bg"></div>
+        <div class="navbar-inner">
+          <div class="title">黄姓取名</div>
+          <div class="right"><a class="link" id="open-filter">筛选</a></div>
+        </div>
+      </div>
       <div class="page-content" id="content">
-        <header class="topbar">
-          <div class="ttl">黄姓取名</div>
-          <div class="cnt"><b id="total">0</b> 个组合</div>
-          <button class="flt" id="open-filter">筛选</button>
-        </header>
-        <div class="list virtual-list vlist" id="vl"></div>
-        <div class="empty" id="empty" hidden>没有符合条件的组合</div>
+        <div class="list-group-title" id="total">0 个组合</div>
+        <div class="list virtual-list media-list list-strong" id="vl"></div>
+        <div class="block" id="empty" hidden>没有符合条件的组合</div>
       </div>
     </div>
   </div>
@@ -69,7 +72,7 @@
         <div class="block block-strong">
           <div class="tone-row"><span>单字</span><b class="rv" id="sv">–</b></div>
           <div class="range-slider" id="s-range"></div>
-          <div class="tone-row" style="margin-top:18px"><span>两字合计</span><b class="rv" id="tv">–</b></div>
+          <div class="tone-row tone-gap"><span>两字合计</span><b class="rv" id="tv">–</b></div>
           <div class="range-slider" id="t-range"></div>
         </div>
 
@@ -108,14 +111,14 @@
             <button class="button button-small button-outline" id="btn-clearban">清空禁用</button>
           </div>
         </div>
-        <div class="block" style="height:16px"></div>
+        <div class="block"></div>
       </div>
     </div>
   </div>
 </div>
 
-<script src="vendor/framework7-bundle.min.js?v=6"></script>
-<script src="js/data.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="vendor/framework7-bundle.min.js?v=8"></script>
+<script src="js/data.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var ITEM_H = 74;
+  var ITEM_H = 72;
 
   var app = new Framework7({
     el: '#app',
@@ -191,20 +191,18 @@
   }
 
   /* ---------- result render ---------- */
-  function tag(el) {
-    return '<i class="it-tg ' + el + '">' + (el === 'm' ? '木' : '火') + '</i>';
-  }
   function itemHtml(item, top) {
     var a = item[0], b = item[1];
     var name = a.c + (b ? b.c : '');
     var on = FAV.has(name);
-    return '<li class="it" style="top:' + top + 'px"><div class="it-nm">' +
-      '<span class="it-sn">黄</span><span class="it-gn">' + name + '</span>' +
-      '<div class="it-py">' + a.py + (b ? ' ' + b.py : '') + '</div></div>' +
-      '<div class="it-meta"><div class="it-tags">' + tag(a.el) + (b ? tag(b.el) : '') + '</div>' +
-      '<div class="it-sk">' + item[3] + ' 画</div></div>' +
-      '<button class="star' + (on ? ' on' : '') + '" data-n="' + name + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button>' +
-      '</li>';
+    var el = (a.el === 'm' ? '木' : '火') + (b ? (b.el === 'm' ? '木' : '火') : '');
+    return '<li style="top:' + top + 'px"><div class="item-content"><div class="item-inner">' +
+      '<div class="item-title-row"><div class="item-title">黄' + name + '</div>' +
+      '<div class="item-after">' + item[3] + ' 画' +
+      '<a class="link starbtn" data-n="' + name + '" style="margin-left:14px;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
+      '</div></div>' +
+      '<div class="item-subtitle">' + a.py + (b ? ' ' + b.py : '') + ' · ' + el + '</div>' +
+      '</div></div></li>';
   }
 
   var listEl = document.getElementById('vl');
@@ -228,7 +226,7 @@
   function apply(resetScroll, skipUrl) {
     var items = compute();
     if (vl) vl.replaceAllItems(items);
-    totalEl.textContent = items.length.toLocaleString('en-US');
+    totalEl.textContent = items.length.toLocaleString('en-US') + ' 个组合';
     emptyEl.hidden = items.length > 0;
     listEl.style.display = items.length ? '' : 'none';
     if (resetScroll) {
@@ -250,7 +248,7 @@
     rowsAfter: 6,
     renderExternal: renderExternal,
   });
-  totalEl.textContent = first.length.toLocaleString('en-US');
+  totalEl.textContent = first.length.toLocaleString('en-US') + ' 个组合';
   emptyEl.hidden = first.length > 0;
   listEl.style.display = first.length ? '' : 'none';
 
@@ -373,11 +371,11 @@
   });
 
   listEl.addEventListener('click', function (e) {
-    var b = e.target.closest('.star');
+    var b = e.target.closest('.starbtn');
     if (!b) return;
     var n = b.getAttribute('data-n');
-    if (FAV.has(n)) { FAV.delete(n); b.classList.remove('on'); b.textContent = '☆'; }
-    else { FAV.add(n); b.classList.add('on'); b.textContent = '★'; }
+    if (FAV.has(n)) { FAV.delete(n); b.textContent = '☆'; b.style.color = '#c9ced6'; }
+    else { FAV.add(n); b.textContent = '★'; b.style.color = '#e0a13c'; }
     saveFav();
     if (ST.onlyFav) apply(false, true);
   });
