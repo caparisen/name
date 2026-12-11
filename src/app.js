@@ -4,6 +4,12 @@ import VirtualList from 'framework7/components/virtual-list';
 import Range from 'framework7/components/range';
 import Toggle from 'framework7/components/toggle';
 import 'framework7/css';
+import 'framework7/components/sheet/css';
+import 'framework7/components/range/css';
+import 'framework7/components/toggle/css';
+import 'framework7/components/virtual-list/css';
+import 'framework7/components/grid/css';
+import 'framework7/components/typography/css';
 import pool from './pool.js';
 
 Framework7.use([Sheet, VirtualList, Range, Toggle]);
