@@ -15,6 +15,9 @@ button, input, textarea, select { font-family: inherit; }
 
 /* F7 没有 chip 选中态 */
 .chip.chip-on { background: #17191c; border-color: #17191c; color: #fff; }
+.chip-label.tl { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.chip-label.tl i { font-style: normal; font-size: 10px; }
+.chip-label.tl b { font-weight: 500; font-size: 13px; }
 
 /* 两处 label + 控件同一行的排版 */
 .tone-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
