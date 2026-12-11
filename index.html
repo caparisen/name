@@ -37,7 +37,7 @@
         <a class="link" id="btn-done">完成</a>
       </div>
     </div>
-    <div class="sheet-modal-inner sc">
+    <div class="sheet-modal-inner sc" id="sheet-scroll">
       <section class="sec">
         <h3>组合方式</h3>
         <div id="patterns">
@@ -50,36 +50,44 @@
 
       <section class="sec">
         <h3>声调</h3>
-        <div class="line">
+        <div class="tone-row">
           <span>第一字</span>
-          <div class="tseg" data-k="t1">
-            <button data-v="0">不限</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
+          <div class="tchips" data-k="t1">
+            <button data-v="0">不限</button>
+            <button data-v="1">1</button>
+            <button data-v="2">2</button>
+            <button data-v="3">3</button>
+            <button data-v="4">4</button>
           </div>
         </div>
-        <div class="line">
+        <div class="tone-row">
           <span>第二字</span>
-          <div class="tseg" data-k="t2">
-            <button data-v="0">不限</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
+          <div class="tchips" data-k="t2">
+            <button data-v="0">不限</button>
+            <button data-v="1">1</button>
+            <button data-v="2">2</button>
+            <button data-v="3">3</button>
+            <button data-v="4">4</button>
           </div>
         </div>
       </section>
 
       <section class="sec">
         <h3>笔画</h3>
-        <div class="line">
-          <span>单字</span>
-          <div class="nums">
-            <input class="num" type="number" id="smin" inputmode="numeric" min="1" max="30" placeholder="不限">
-            <i>–</i>
-            <input class="num" type="number" id="smax" inputmode="numeric" min="1" max="30" placeholder="不限">
+        <div class="fld">
+          <div class="fld-h"><span>单字</span><b id="sv">–</b></div>
+          <div class="dbl" id="s-dbl">
+            <div class="dbl-track"><i id="s-fill"></i></div>
+            <input type="range" class="rmin" id="smin" step="1">
+            <input type="range" class="rmax" id="smax" step="1">
           </div>
         </div>
-        <div class="line">
-          <span>两字合计</span>
-          <div class="nums">
-            <input class="num" type="number" id="tmin" inputmode="numeric" min="2" max="40" placeholder="不限">
-            <i>–</i>
-            <input class="num" type="number" id="tmax" inputmode="numeric" min="2" max="40" placeholder="不限">
+        <div class="fld">
+          <div class="fld-h"><span>两字合计</span><b id="tv">–</b></div>
+          <div class="dbl" id="t-dbl">
+            <div class="dbl-track"><i id="t-fill"></i></div>
+            <input type="range" class="rmin" id="tmin" step="1">
+            <input type="range" class="rmax" id="tmax" step="1">
           </div>
         </div>
       </section>
@@ -87,11 +95,11 @@
       <section class="sec">
         <div class="line">
           <span>只看收藏</span>
-          <label class="toggle"><input type="checkbox" id="onlyfav"><span class="toggle-icon"></span></label>
+          <label class="sw"><input type="checkbox" id="onlyfav"><i></i></label>
         </div>
         <div class="line">
           <span>排除多音字</span>
-          <label class="toggle"><input type="checkbox" id="nopoly" checked><span class="toggle-icon"></span></label>
+          <label class="sw"><input type="checkbox" id="nopoly" checked><i></i></label>
         </div>
       </section>
 

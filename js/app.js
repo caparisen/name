@@ -8,7 +8,7 @@
     el: '#sheet',
     backdrop: true,
     closeByBackdrop: true,
-    swipeToClose: true,
+    swipeToClose: false,
   });
 
   var CHARS = window.POOL.map(function (r) {
@@ -16,6 +16,28 @@
   });
   var BY_CHAR = {};
   CHARS.forEach(function (c) { BY_CHAR[c.c] = c; });
+
+  /* ---------- slider domains ---------- */
+  var DOMS = { smin: 0, smax: 0, tmin: 0, tmax: 0 };
+  (function () {
+    var wood = [], fire = [], i, c, mn, mx, s;
+    for (i = 0; i < CHARS.length; i++) (CHARS[i].el === 'm' ? wood : fire).push(CHARS[i]);
+    mn = 99; mx = 0;
+    for (i = 0; i < CHARS.length; i++) {
+      c = CHARS[i];
+      if (c.s < mn) mn = c.s;
+      if (c.s > mx) mx = c.s;
+    }
+    DOMS.smin = mn;
+    DOMS.smax = mx;
+
+    mn = 999; mx = 0;
+    function pair(a, b) { s = a.s + b.s; if (s < mn) mn = s; if (s > mx) mx = s; }
+    for (i = 0; i < fire.length; i++) for (var j = 0; j < wood.length; j++) pair(fire[i], wood[j]);
+    for (i = 0; i < wood.length; i++) for (var k = 0; k < wood.length; k++) if (i !== k) pair(wood[i], wood[k]);
+    DOMS.tmin = mn;
+    DOMS.tmax = mx;
+  })();
 
   /* ---------- favorites (localStorage) ---------- */
   var FAV_KEY = 'huangname.fav.v1';
@@ -36,9 +58,9 @@
   function resetState() {
     ST = {
       p: { fm: true, mf: true, mm: true, sg: true },
-      t1: 0, t2: 0,
-      smin: 0, smax: 0,
-      tmin: 0, tmax: 0,
+      t1: [], t2: [],
+      smin: DOMS.smin, smax: DOMS.smax,
+      tmin: DOMS.tmin, tmax: DOMS.tmax,
       noPoly: true,
       onlyFav: false,
       ban: new Set()
@@ -49,33 +71,37 @@
   function mask() {
     return (ST.p.fm ? 1 : 0) | (ST.p.mf ? 2 : 0) | (ST.p.mm ? 4 : 0) | (ST.p.sg ? 8 : 0);
   }
-  function rangeStr(a, b) {
-    if (!a && !b) return '';
-    return (a || '') + '-' + (b || '');
-  }
   function toQuery() {
     var q = [];
     if (mask() !== 15) q.push('p=' + mask());
-    if (ST.t1 || ST.t2) q.push('t=' + ST.t1 + ',' + ST.t2);
-    if (rangeStr(ST.smin, ST.smax)) q.push('s=' + rangeStr(ST.smin, ST.smax));
-    if (rangeStr(ST.tmin, ST.tmax)) q.push('c=' + rangeStr(ST.tmin, ST.tmax));
+    if (ST.t1.length || ST.t2.length) q.push('t=' + ST.t1.join('') + ',' + ST.t2.join(''));
+    if (ST.smin !== DOMS.smin || ST.smax !== DOMS.smax) q.push('s=' + ST.smin + '-' + ST.smax);
+    if (ST.tmin !== DOMS.tmin || ST.tmax !== DOMS.tmax) q.push('c=' + ST.tmin + '-' + ST.tmax);
     if (!ST.noPoly) q.push('poly=0');
     if (ST.ban.size) q.push('b=' + Array.from(ST.ban).join(''));
     return q.join('&');
   }
   function syncUrl() {
     var q = toQuery();
-    var url = location.pathname + (q ? '?' + q : '');
-    try {
-      history.replaceState(null, '', url);
-    } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
   }
-  function intIn(v, lo, hi) {
-    var n = parseInt(v, 10);
-    if (isNaN(n)) return 0;
-    if (n < lo) return 0;
-    if (n > hi) return hi;
-    return n;
+  function parseTones(str) {
+    var out = [], i, n;
+    for (i = 0; i < str.length; i++) {
+      n = parseInt(str[i], 10);
+      if (n >= 1 && n <= 4 && out.indexOf(n) < 0) out.push(n);
+    }
+    return out.sort();
+  }
+  function readPair(str, lo, hi) {
+    var p = String(str || '').split('-');
+    var a = parseInt(p[0], 10), b = parseInt(p[1], 10);
+    if (isNaN(a)) a = lo;
+    if (isNaN(b)) b = hi;
+    a = Math.max(lo, Math.min(hi, a));
+    b = Math.max(lo, Math.min(hi, b));
+    if (a > b) { var t = a; a = b; b = t; }
+    return [a, b];
   }
   function fromQuery() {
     var sp;
@@ -88,47 +114,41 @@
       }
     }
     if (sp.has('t')) {
-      var ts = sp.get('t').split(',');
-      var t1 = intIn(ts[0], 0, 4), t2 = intIn(ts[1], 0, 4);
-      if (t1 >= 0 && t1 <= 4) ST.t1 = t1;
-      if (t2 >= 0 && t2 <= 4) ST.t2 = t2;
+      var parts = sp.get('t').split(',');
+      ST.t1 = parseTones(parts[0] || '');
+      ST.t2 = parseTones(parts[1] || '');
     }
     if (sp.has('s')) {
-      var s = sp.get('s').split('-');
-      ST.smin = intIn(s[0], 1, 30);
-      ST.smax = intIn(s[1], 1, 30);
+      var s = readPair(sp.get('s'), DOMS.smin, DOMS.smax);
+      ST.smin = s[0]; ST.smax = s[1];
     }
     if (sp.has('c')) {
-      var c = sp.get('c').split('-');
-      ST.tmin = intIn(c[0], 2, 40);
-      ST.tmax = intIn(c[1], 2, 40);
+      var c = readPair(sp.get('c'), DOMS.tmin, DOMS.tmax);
+      ST.tmin = c[0]; ST.tmax = c[1];
     }
     if (sp.get('poly') === '0') ST.noPoly = false;
     if (sp.has('b')) {
-      var chars = sp.get('b').split('');
-      chars.forEach(function (ch) { if (BY_CHAR[ch]) ST.ban.add(ch); });
+      sp.get('b').split('').forEach(function (ch) { if (BY_CHAR[ch]) ST.ban.add(ch); });
     }
   }
 
   /* ---------- filtering ---------- */
   function compute() {
     var ban = ST.ban, noPoly = ST.noPoly;
-    var smin = ST.smin, smax = ST.smax, tmin = ST.tmin, tmax = ST.tmax;
     var wood = [], fire = [], i, c;
 
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
       if (ban.has(c.c)) continue;
       if (noPoly && c.poly) continue;
-      if (smin && c.s < smin) continue;
-      if (smax && c.s > smax) continue;
+      if (c.s < ST.smin || c.s > ST.smax) continue;
       (c.el === 'm' ? wood : fire).push(c);
     }
 
-    function byTone(list, t) {
-      if (!t) return list;
+    function byTone(list, arr) {
+      if (!arr.length) return list;
       var out = [], k;
-      for (k = 0; k < list.length; k++) if (list[k].t === t) out.push(list[k]);
+      for (k = 0; k < list.length; k++) if (arr.indexOf(list[k].t) >= 0) out.push(list[k]);
       return out;
     }
 
@@ -137,8 +157,7 @@
 
     function keep(a, b) {
       var s = a.s + (b ? b.s : 0);
-      if (tmin && s < tmin) return false;
-      if (tmax && s > tmax) return false;
+      if (b && (s < ST.tmin || s > ST.tmax)) return false;
       if (ST.onlyFav && !FAV.has(a.c + (b ? b.c : ''))) return false;
       return true;
     }
@@ -274,19 +293,44 @@
       nodes[i].classList.toggle('on', !!ST.p[nodes[i].getAttribute('data-k')]);
     }
   }
-  function paintSeg(seg, v) {
-    var bs = seg.querySelectorAll('button');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].getAttribute('data-v') === v);
+
+  function paintTones() {
+    var rows = document.querySelectorAll('.tchips');
+    for (var i = 0; i < rows.length; i++) {
+      var arr = ST[rows[i].getAttribute('data-k')];
+      var bs = rows[i].querySelectorAll('button');
+      for (var j = 0; j < bs.length; j++) {
+        var v = +bs[j].getAttribute('data-v');
+        bs[j].classList.toggle('on', v === 0 ? arr.length === 0 : arr.indexOf(v) >= 0);
+      }
+    }
+  }
+
+  function paintSlider(which) {
+    var lo = which === 's' ? DOMS.smin : DOMS.tmin;
+    var hi = which === 's' ? DOMS.smax : DOMS.tmax;
+    var a = which === 's' ? ST.smin : ST.tmin;
+    var b = which === 's' ? ST.smax : ST.tmax;
+    var minEl = document.getElementById(which + 'min');
+    var maxEl = document.getElementById(which + 'max');
+    var fill = document.getElementById(which + '-fill');
+    var lab = document.getElementById(which + 'v');
+    var span = hi - lo || 1;
+    minEl.min = maxEl.min = lo;
+    minEl.max = maxEl.max = hi;
+    minEl.value = a;
+    maxEl.value = b;
+    fill.style.left = ((a - lo) / span * 100) + '%';
+    fill.style.width = ((b - a) / span * 100) + '%';
+    fill.style.opacity = (a === lo && b === hi) ? '0' : '1';
+    lab.textContent = a + '–' + b;
   }
 
   function syncUI() {
     paintChips();
-    var segs = document.querySelectorAll('.tseg');
-    for (var i = 0; i < segs.length; i++) paintSeg(segs[i], ST[segs[i].getAttribute('data-k')]);
-    document.getElementById('smin').value = ST.smin || '';
-    document.getElementById('smax').value = ST.smax || '';
-    document.getElementById('tmin').value = ST.tmin || '';
-    document.getElementById('tmax').value = ST.tmax || '';
+    paintTones();
+    paintSlider('s');
+    paintSlider('t');
     document.getElementById('nopoly').checked = ST.noPoly;
     document.getElementById('onlyfav').checked = ST.onlyFav;
     renderGrid();
@@ -301,33 +345,57 @@
     apply(true);
   });
 
-  var segs = document.querySelectorAll('.tseg');
-  for (var s = 0; s < segs.length; s++) {
-    (function (seg) {
-      var k = seg.getAttribute('data-k');
-      seg.addEventListener('click', function (e) {
+  var toneRows = document.querySelectorAll('.tchips');
+  for (var r = 0; r < toneRows.length; r++) {
+    (function (row) {
+      row.addEventListener('click', function (e) {
         var b = e.target.closest('button');
         if (!b) return;
+        var k = row.getAttribute('data-k');
         var v = +b.getAttribute('data-v');
-        ST[k] = v;
-        paintSeg(seg, v);
+        if (v === 0) ST[k] = [];
+        else {
+          var i = ST[k].indexOf(v);
+          if (i >= 0) ST[k].splice(i, 1);
+          else ST[k].push(v);
+          ST[k].sort();
+        }
+        paintTones();
         apply(true);
       });
-    })(segs[s]);
+    })(toneRows[r]);
   }
 
-  function bindNum(id, key) {
-    var el = document.getElementById(id);
-    el.addEventListener('input', function () {
-      var v = parseInt(el.value, 10);
-      ST[key] = isNaN(v) || v <= 0 ? 0 : v;
+  function bindSlider(which, kmin, kmax) {
+    var minEl = document.getElementById(which + 'min');
+    var maxEl = document.getElementById(which + 'max');
+
+    function onMove(e) {
+      var target = e.target;
+      var lo = which === 's' ? DOMS.smin : DOMS.tmin;
+      var hi = which === 's' ? DOMS.smax : DOMS.tmax;
+      var a = parseInt(minEl.value, 10);
+      var b = parseInt(maxEl.value, 10);
+      if (a > b) {
+        if (target === minEl) b = a; else a = b;
+      }
+      if (a < lo) a = lo;
+      if (b > hi) b = hi;
+      ST[kmin] = a;
+      ST[kmax] = b;
+      minEl.value = a;
+      maxEl.value = b;
+      paintSlider(which);
       debounce(function () { apply(true); });
-    });
+    }
+
+    minEl.addEventListener('input', onMove);
+    maxEl.addEventListener('input', onMove);
+    minEl.addEventListener('pointerdown', function () { minEl.style.zIndex = 4; });
+    maxEl.addEventListener('pointerdown', function () { maxEl.style.zIndex = 4; });
   }
-  bindNum('smin', 'smin');
-  bindNum('smax', 'smax');
-  bindNum('tmin', 'tmin');
-  bindNum('tmax', 'tmax');
+  bindSlider('s', 'smin', 'smax');
+  bindSlider('t', 'tmin', 'tmax');
 
   document.getElementById('nopoly').addEventListener('change', function (e) {
     ST.noPoly = e.target.checked;
