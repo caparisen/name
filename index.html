@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>黄姓取名</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317191c'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='sans-serif'>黄</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chocolate-classical-sans@5.3.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/work-sans@5.3.0/index.css">
+  <script type="module" crossorigin src="./assets/index-B2JM_eJI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/style-BRGclNFk.css">
+</head>
+<body>
+<div id="app">
+  <div class="view view-main view-init">
+    <div class="page">
+      <div class="navbar">
+        <div class="navbar-bg"></div>
+        <div class="navbar-inner">
+          <div class="title">黄姓取名</div>
+          <div class="right"><a class="link" id="open-filter">筛选</a></div>
+        </div>
+      </div>
+      <div class="page-content" id="content">
+        <div class="list-group-title" id="total">0 个组合</div>
+        <div class="list virtual-list media-list list-strong" id="vl"></div>
+        <div class="block" id="empty" hidden>没有符合条件的组合</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-modal filter-sheet" id="sheet">
+    <div class="toolbar toolbar-top">
+      <div class="toolbar-inner">
+        <a class="link" id="btn-reset">重置</a>
+        <div class="title">筛选</div>
+        <a class="link" id="btn-done">完成</a>
+      </div>
+    </div>
+    <div class="sheet-modal-inner">
+      <div class="page-content">
+        <div class="block-title">组合方式</div>
+        <div class="block block-strong">
+          <div class="segmented" id="patterns">
+            <button class="button button-outline button-large-ios" data-k="fm">火+木</button>
+            <button class="button button-outline button-large-ios" data-k="mf">木+火</button>
+            <button class="button button-outline button-large-ios" data-k="mm">木+木</button>
+            <button class="button button-outline button-large-ios" data-k="sg">单个木字</button>
+          </div>
+        </div>
+
+                <div class="block-title">声调 · 第一字</div>
+        <div class="block block-strong">
+          <div class="segmented" data-k="t1">
+            <button class="button button-outline button-large-ios" data-v="0">不限</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="4">ˋ</button>
+          </div>
+        </div>
+
+        <div class="block-title">声调 · 第二字</div>
+        <div class="block block-strong">
+          <div class="segmented" data-k="t2">
+            <button class="button button-outline button-large-ios" data-v="0">不限</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="1">ˉ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="2">ˊ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="3">ˇ</button>
+            <button class="button button-outline button-large-ios enlarged-text" data-v="4">ˋ</button>
+          </div>
+        </div>
+
+        
+
+        <div class="block-title">笔画</div>
+        <div class="block block-strong">
+          <div class="tone-row"><span>单字</span><b class="rv" id="sv">–</b></div>
+          <div class="range-slider" id="s-range"></div>
+          <div class="tone-row tone-gap"><span>两字合计</span><b class="rv" id="tv">–</b></div>
+          <div class="range-slider" id="t-range"></div>
+        </div>
+
+        <div class="list list-strong">
+          <ul>
+            <li>
+              <div class="item-content">
+                <div class="item-inner">
+                  <div class="item-title">只看收藏</div>
+                  <div class="item-after">
+                    <label class="toggle"><input type="checkbox" id="onlyfav"><span class="toggle-icon"></span></label>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="item-content">
+                <div class="item-inner">
+                  <div class="item-title">排除多音字</div>
+                  <div class="item-after">
+                    <label class="toggle"><input type="checkbox" id="nopoly" checked><span class="toggle-icon"></span></label>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="block-title">候选字</div>
+        <div class="block ">
+          <div class="block-header">点击屏蔽单个字</div>
+          <div class="grid grid-cols-9 grid-gap" id="grid"></div>
+        </div>
+        <div class="block">
+          <div class="grid grid-cols-2 grid-gap">
+            <button class="button button-small button-outline" id="btn-fem">屏蔽偏女性字</button>
+            <button class="button button-small button-outline" id="btn-clearban">清空屏蔽的字</button>
+          </div>
+        </div>
+        <div class="block"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
