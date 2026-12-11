@@ -7,7 +7,6 @@
 button, input, textarea, select { font-family: inherit; }
 
 .filter-sheet { --f7-sheet-height: 88%; }
-.filter-sheet .toolbar { background: var(--f7-sheet-bg-color); }
 
 /* F7 的 virtual-list.css 是空的；renderExternal 需要自己定位每行 */
 .virtual-list > ul { position: relative; }
