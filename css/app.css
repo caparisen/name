@@ -1,4 +1,6 @@
 :root {
+  --f7-font-family: "Work Sans Variable", "Chocolate Classical Sans", -apple-system,
+    "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
   --mn: #2f7d52;
   --mn-bg: #e7f3ec;
   --fr: #c2410c;
@@ -11,6 +13,10 @@
 }
 
 html, body { background: #fff; }
+
+body, button, input, textarea, select {
+  font-family: var(--f7-font-family);
+}
 
 .page-content {
   background: #fff;
