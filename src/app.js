@@ -102,9 +102,13 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     if (ST.ban.size) q.push('b=' + Array.from(ST.ban).join(''));
     return q.join('&');
   }
+  var QKEY = 'huangname.query.v1';
   function syncUrl() {
     var q = toQuery();
-    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
+    try {
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+      localStorage.setItem(QKEY, q);
+    } catch (e) {}
   }
   function parseTones(str) {
     var out = [], i, n;
@@ -125,8 +129,14 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     return [a, b];
   }
   function fromQuery() {
+    var qs = location.search.slice(1);
+    if (qs) {
+      try { localStorage.setItem(QKEY, qs); } catch (e) {}
+    } else {
+      try { qs = localStorage.getItem(QKEY) || ''; } catch (e) {}
+    }
     var sp;
-    try { sp = new URLSearchParams(location.search); } catch (e) { return; }
+    try { sp = new URLSearchParams(qs); } catch (e) { return; }
     if (sp.has('p')) {
       var m = parseInt(sp.get('p'), 10);
       if (!isNaN(m) && m >= 0 && m <= 15) {
