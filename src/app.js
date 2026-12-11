@@ -240,7 +240,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
   function apply(resetScroll, skipUrl) {
     var items = compute();
     if (vl) vl.replaceAllItems(items);
-    totalEl.textContent = '（' + items.length.toLocaleString('en-US') + ' 个组合）';
+    totalEl.textContent = '（' + items.length.toLocaleString('en-US') + '）';
     emptyEl.hidden = items.length > 0;
     listEl.style.display = items.length ? '' : 'none';
     if (resetScroll) {
@@ -262,7 +262,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     rowsAfter: 6,
     renderExternal: renderExternal,
   });
-  totalEl.textContent = '（' + first.length.toLocaleString('en-US') + ' 个组合）';
+  totalEl.textContent = '（' + first.length.toLocaleString('en-US') + '）';
   emptyEl.hidden = first.length > 0;
   listEl.style.display = first.length ? '' : 'none';
 
