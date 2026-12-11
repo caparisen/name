@@ -166,7 +166,8 @@ body, button, input, textarea, select {
   border-radius: 14px 14px 0 0;
   background: #fff;
 }
-.filter-sheet .toolbar {
+.sheet-modal.filter-sheet .toolbar {
+  position: relative;
   border-bottom: 1px solid var(--line);
   background: #fff;
 }

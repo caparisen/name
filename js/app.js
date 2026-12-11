@@ -3,7 +3,7 @@
 
   var ITEM_H = 74;
 
-  var app = new Framework7({ el: '#app' });
+  var app = new Framework7({ el: '#app', theme: 'ios' });
   var sheet = app.sheet.create({
     el: '#sheet',
     backdrop: true,
