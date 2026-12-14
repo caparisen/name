@@ -4,6 +4,9 @@ import VirtualList from 'framework7/components/virtual-list';
 import Range from 'framework7/components/range';
 import Toggle from 'framework7/components/toggle';
 import Panel from 'framework7/components/panel';
+import SmartSelect from 'framework7/components/smart-select';
+import Searchbar from 'framework7/components/searchbar';
+import Popup from 'framework7/components/popup';
 import 'framework7/css';
 import 'framework7/components/sheet/css';
 import 'framework7/components/range/css';
@@ -12,9 +15,12 @@ import 'framework7/components/virtual-list/css';
 import 'framework7/components/grid/css';
 import 'framework7/components/typography/css';
 import 'framework7/components/panel/css';
+import 'framework7/components/smart-select/css';
+import 'framework7/components/searchbar/css';
+import 'framework7/components/popup/css';
 import pool from './pool.js';
 
-Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
+Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar, Popup]);
 
 (function () {
   'use strict';
@@ -33,6 +39,16 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     backdrop: true,
     closeByBackdrop: true,
     swipeToClose: false,
+  });
+
+  app.searchbar.create({
+    el: '#search',
+    customSearch: true,
+    disableButton: false,
+    on: {
+      search: function (sb, q) { SEARCH = (q || '').trim(); apply(true); },
+      clear: function () { SEARCH = ''; apply(true); }
+    }
   });
 
   var CHARS = pool.map(function (r) {
@@ -85,7 +101,11 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
       smin: DOMS.smin, smax: DOMS.smax,
       tmin: DOMS.tmin, tmax: DOMS.tmax,
       onlyFav: false,
-      ban: new Set()
+      ban: new Set(),
+      allow: new Set(),
+      g: { wood: false, fire: false, fem: false, poly: false },
+      fix1: '',
+      fix2: ''
     };
   }
 
@@ -100,6 +120,11 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     if (ST.smin !== DOMS.smin || ST.smax !== DOMS.smax) q.push('s=' + ST.smin + '-' + ST.smax);
     if (ST.tmin !== DOMS.tmin || ST.tmax !== DOMS.tmax) q.push('c=' + ST.tmin + '-' + ST.tmax);
     if (ST.ban.size) q.push('b=' + Array.from(ST.ban).join(''));
+    var gm = (ST.g.wood ? 1 : 0) | (ST.g.fire ? 2 : 0) | (ST.g.fem ? 4 : 0) | (ST.g.poly ? 8 : 0);
+    if (gm) q.push('g=' + gm);
+    if (ST.allow.size) q.push('a=' + Array.from(ST.allow).join(''));
+    if (ST.fix1) q.push('f1=' + encodeURIComponent(ST.fix1));
+    if (ST.fix2) q.push('f2=' + encodeURIComponent(ST.fix2));
     return q.join('&');
   }
   var QKEY = 'huangname.query.v1';
@@ -159,15 +184,50 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     if (sp.has('b')) {
       sp.get('b').split('').forEach(function (ch) { if (BY_CHAR[ch]) ST.ban.add(ch); });
     }
+    if (sp.has('g')) {
+      var gm = parseInt(sp.get('g'), 10);
+      if (!isNaN(gm)) {
+        ST.g.wood = !!(gm & 1);
+        ST.g.fire = !!(gm & 2);
+        ST.g.fem = !!(gm & 4);
+        ST.g.poly = !!(gm & 8);
+      }
+    }
+    if (sp.has('a')) {
+      sp.get('a').split('').forEach(function (ch) { if (BY_CHAR[ch]) ST.allow.add(ch); });
+    }
+    if (sp.get('f1') && BY_CHAR[sp.get('f1')]) ST.fix1 = sp.get('f1');
+    if (sp.get('f2') && BY_CHAR[sp.get('f2')]) ST.fix2 = sp.get('f2');
+  }
+
+  /* ---------- search ---------- */
+  var SEARCH = '';
+
+  function matches(c, b) {
+    if (!SEARCH) return true;
+    var q = SEARCH.toLowerCase();
+    var name = '黄' + c.c + (b ? b.c : '');
+    if (name.indexOf(SEARCH) >= 0) return true;
+    var py = (c.py + (b ? ' ' + b.py : '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return py.toLowerCase().indexOf(q) >= 0;
   }
 
   /* ---------- filter ---------- */
+  function isBlocked(c) {
+    if (ST.allow.has(c.c)) return false;
+    if (ST.ban.has(c.c)) return true;
+    if (ST.g.wood && c.el === 'm') return true;
+    if (ST.g.fire && c.el === 'f') return true;
+    if (ST.g.fem && c.fem) return true;
+    if (ST.g.poly && c.poly) return true;
+    return false;
+  }
+
   function compute() {
-    var ban = ST.ban;
     var wood = [], fire = [], i, c;
     for (i = 0; i < CHARS.length; i++) {
       c = CHARS[i];
-      if (ban.has(c.c)) continue;
+      if (isBlocked(c)) continue;
       if (c.s < ST.smin || c.s > ST.smax) continue;
       (c.el === 'm' ? wood : fire).push(c);
     }
@@ -177,9 +237,17 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
       for (k = 0; k < list.length; k++) if (arr.indexOf(list[k].t) >= 0) out.push(list[k]);
       return out;
     }
-    var w1 = byTone(wood, ST.t1), w2 = byTone(wood, ST.t2);
-    var f1 = byTone(fire, ST.t1), f2 = byTone(fire, ST.t2);
+    function pin(list, ch, el) {
+      if (!ch) return list;
+      var p = BY_CHAR[ch];
+      return p && p.el === el ? [p] : [];
+    }
+    var w1 = pin(byTone(wood, ST.t1), ST.fix1, 'm');
+    var w2 = pin(byTone(wood, ST.t2), ST.fix2, 'm');
+    var f1 = pin(byTone(fire, ST.t1), ST.fix1, 'f');
+    var f2 = pin(byTone(fire, ST.t2), ST.fix2, 'f');
     function keep(a, b) {
+      if (!matches(a, b)) return false;
       var s = a.s + (b ? b.s : 0);
       if (b && (s < ST.tmin || s > ST.tmax)) return false;
       if (ST.onlyFav && !FAV.has(a.c + (b ? b.c : ''))) return false;
@@ -247,10 +315,15 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     wrap.innerHTML = h;
   }
 
+  function sizeNavbar() {
+    try { app.navbar.size(document.getElementById('navbar')); } catch (e) {}
+  }
+
   function apply(resetScroll, skipUrl) {
     var items = compute();
     if (vl) vl.replaceAllItems(items);
     totalEl.textContent = '（' + items.length.toLocaleString('en-US') + '）';
+    sizeNavbar();
     emptyEl.hidden = items.length > 0;
     listEl.style.display = items.length ? '' : 'none';
     if (resetScroll) {
@@ -273,8 +346,10 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     renderExternal: renderExternal,
   });
   totalEl.textContent = '（' + first.length.toLocaleString('en-US') + '）';
+  sizeNavbar();
 
   function relayout() {
+    sizeNavbar();
     if (!vl) return;
     vl.setListSize();
     vl.update();
@@ -347,29 +422,56 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     }
   }
 
-  /* ---------- ban grid ---------- */
-  var gridEl = document.getElementById('grid');
-  function renderGrid() {
-    var h = '', i, c, cls;
-    for (i = 0; i < CHARS.length; i++) {
-      c = CHARS[i];
-      cls = ST.ban.has(c.c)
-        ? 'button button-small button-fill'
-        : 'button button-small button-outline';
-      h += '<button class="' + cls + '" data-c="' + c.c + '">' + c.c + '</button>';
+  /* ---------- candidate groups ---------- */
+  var GROUPS = [
+    { key: 'wood', test: function (c) { return c.el === 'm'; } },
+    { key: 'fire', test: function (c) { return c.el === 'f'; } },
+    { key: 'fem', test: function (c) { return c.fem; } },
+    { key: 'poly', test: function (c) { return c.poly; } }
+  ];
+
+  function renderGroups() {
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g];
+      var box = document.querySelector('[data-grid="' + grp.key + '"]');
+      if (!box) continue;
+      var h = '';
+      for (var i = 0; i < CHARS.length; i++) {
+        var c = CHARS[i];
+        if (!grp.test(c)) continue;
+        h += '<button class="button button-small ' + (isBlocked(c) ? 'button-fill' : 'button-outline') +
+          '" data-c="' + c.c + '">' + c.c + '</button>';
+      }
+      box.innerHTML = h;
     }
-    gridEl.innerHTML = h;
+    var toggles = document.querySelectorAll('[data-g]');
+    for (var t = 0; t < toggles.length; t++) {
+      toggles[t].checked = !!ST.g[toggles[t].getAttribute('data-g')];
+    }
+  }
+
+  function updateFixLabels() {
+    ['fix1', 'fix2'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      var lab = document.getElementById(id + '-text');
+      if (!sel || !lab) return;
+      var opt = sel.options[sel.selectedIndex];
+      lab.textContent = opt ? opt.textContent.replace(/\s+/g, ' ').trim() : '不限';
+    });
   }
 
   function syncUI() {
     paintSegs();
     document.getElementById('onlyfav').checked = ST.onlyFav;
+    document.getElementById('fix1').value = ST.fix1;
+    document.getElementById('fix2').value = ST.fix2;
+    updateFixLabels();
     showRange();
     if (sRange) {
       sRange.setValue([ST.smin, ST.smax]);
       tRange.setValue([ST.tmin, ST.tmax]);
     }
-    renderGrid();
+    renderGroups();
   }
 
   /* ---------- events ---------- */
@@ -393,11 +495,13 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
       apply(true);
       return;
     }
-    var gc = e.target.closest('#grid .button');
+    var gc = e.target.closest('[data-grid] .button');
     if (gc) {
-      var c = gc.getAttribute('data-c');
-      if (ST.ban.has(c)) ST.ban.delete(c); else ST.ban.add(c);
-      renderGrid();
+      var ch = gc.getAttribute('data-c');
+      var cc = BY_CHAR[ch];
+      if (isBlocked(cc)) { ST.allow.add(ch); ST.ban.delete(ch); }
+      else { ST.ban.add(ch); ST.allow.delete(ch); }
+      renderGroups();
       apply(true);
     }
   });
@@ -417,19 +521,22 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     if (ST.onlyFav) apply(false, true);
   });
 
-  document.getElementById('btn-fem').addEventListener('click', function () {
-    for (var i = 0; i < CHARS.length; i++) if (CHARS[i].fem) ST.ban.add(CHARS[i].c);
-    renderGrid();
-    apply(true);
-  });
-  document.getElementById('btn-poly').addEventListener('click', function () {
-    for (var i = 0; i < CHARS.length; i++) if (CHARS[i].poly) ST.ban.add(CHARS[i].c);
-    renderGrid();
-    apply(true);
-  });
+  var groupToggles = document.querySelectorAll('[data-g]');
+  for (var gt = 0; gt < groupToggles.length; gt++) {
+    (function (el) {
+      el.addEventListener('change', function () {
+        ST.g[el.getAttribute('data-g')] = el.checked;
+        renderGroups();
+        apply(true);
+      });
+    })(groupToggles[gt]);
+  }
+
   document.getElementById('btn-clearban').addEventListener('click', function () {
     ST.ban.clear();
-    renderGrid();
+    ST.allow.clear();
+    ST.g.wood = ST.g.fire = ST.g.fem = ST.g.poly = false;
+    renderGroups();
     apply(true);
   });
   document.getElementById('btn-reset').addEventListener('click', function () {
@@ -478,6 +585,37 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel]);
     saveFav();
     renderFavList();
     apply(false, true);
+  });
+
+  /* ---------- fixed character selects ---------- */
+  function fillFixSelects() {
+    ['fix1', 'fix2'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      var h = '<option value="">不限</option>';
+      ['m', 'f'].forEach(function (el) {
+        h += '<optgroup label="' + (el === 'm' ? '属木' : '属火') + '">';
+        for (var i = 0; i < CHARS.length; i++) {
+          var c = CHARS[i];
+          if (c.el !== el) continue;
+          h += '<option value="' + c.c + '">' + c.c + ' ' + c.py + '</option>';
+        }
+        h += '</optgroup>';
+      });
+      sel.innerHTML = h;
+    });
+  }
+  fillFixSelects();
+
+  document.getElementById('fix1').addEventListener('change', function () {
+    ST.fix1 = this.value;
+    updateFixLabels();
+    apply(true);
+  });
+  document.getElementById('fix2').addEventListener('change', function () {
+    ST.fix2 = this.value;
+    updateFixLabels();
+    apply(true);
   });
 
   syncUI();
