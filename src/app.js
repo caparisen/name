@@ -39,6 +39,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     iosTranslucentModals: false,
     colors: { primary: '#17191c' }
   });
+  app.enableAutoDarkMode();
+
   var sheet = app.sheet.create({
     el: '#sheet',
     backdrop: true,

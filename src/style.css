@@ -8,7 +8,6 @@
 }
 :root {
   --f7-font-family: "Work Sans", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --f7-sheet-bg-color: #fff;
 }
 
 button, input, textarea, select { font-family: inherit; }
@@ -29,7 +28,7 @@ button, input, textarea, select { font-family: inherit; }
     font-weight: bold;
 }
 
-.navbar .brand { font-size: 17px; font-weight: 600; color: #000; }
+.navbar .brand { font-size: 17px; font-weight: 600; color: var(--f7-text-color); }
 .navbar .cnt { font-size: 12px; color: #8e8e93; margin-left: 4px; }
 .media-list .item-title, #grid .button { font-weight: 700; }
 
@@ -37,7 +36,7 @@ button, input, textarea, select { font-family: inherit; }
 .starbtn::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: -14px; right: -14px; }
 
 .fixwrap { margin-left: auto; min-width: 0; }
-.fixwrap .item-after { max-width: 100%; font-size: 15px; color: #000; text-align: right; }
+.fixwrap .item-after { max-width: 100%; font-size: 15px; color: var(--f7-text-color); text-align: right; }
 .fixwrap select { display: none; }
 
 .smart-select-popup { z-index: 15000; }
@@ -48,7 +47,7 @@ button, input, textarea, select { font-family: inherit; }
 #vl .item-inner { padding-top: 8px; padding-bottom: 8px; }.chip.elchip.chip-stroke { background: #dde8fb; color: #2f66b3; margin-left: 6px; }
 .item-text b { font-weight: 600; color: #111; text-decoration: underline; }
 .src-note { margin: 0; font-size: 12px; line-height: 1.7; color: #6b7280; }
-.dialog-textarea { width: 100%; min-height: 96px; border: 0; background: transparent; font-size: 15px; color: #000; resize: none; outline: none; }
+.dialog-textarea { width: 100%; min-height: 96px; border: 0; background: transparent; font-size: 15px; color: var(--f7-text-color); resize: none; outline: none; }
 #fav-panel .page-content { padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom)); }
 #search-toolbar .searchbar { margin: 0; width: 100%; }
 #search-toolbar .toolbar-inner { padding: 8px 12px; }
@@ -62,7 +61,7 @@ button, input, textarea, select { font-family: inherit; }
   left: 0;
   width: 100%;
   top: 0;
-  background: #fff;
+  background: var(--f7-sheet-bg-color);
   cursor: pointer;
   z-index: 10;
 }
@@ -79,3 +78,10 @@ button, input, textarea, select { font-family: inherit; }
   background: #666;
 }
 #vl li.row-alt, #fav-list li.row-alt { background: #f5f6f8; }
+
+/* ---------- dark ---------- */
+.dark #search-toolbar { background: rgba(28, 28, 29, 0.92); }
+.dark #vl li.row-alt, .dark #fav-list li.row-alt { background: rgba(255, 255, 255, 0.06); }
+.dark #vl .item-text, .dark .src-note { color: #9aa1ac; }
+.dark .item-text b { color: #f3f4f6; }
+.dark .chip.elchip.chip-stroke { background: #24324a; color: #9db9e8; }
