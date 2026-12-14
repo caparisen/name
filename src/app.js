@@ -4,6 +4,8 @@ import VirtualList from 'framework7/components/virtual-list';
 import Range from 'framework7/components/range';
 import Toggle from 'framework7/components/toggle';
 import Panel from 'framework7/components/panel';
+import Dialog from 'framework7/components/dialog';
+import Toast from 'framework7/components/toast';
 import SmartSelect from 'framework7/components/smart-select';
 import Searchbar from 'framework7/components/searchbar';
 import Popup from 'framework7/components/popup';
@@ -16,13 +18,15 @@ import 'framework7/components/grid/css';
 import 'framework7/components/typography/css';
 import 'framework7/components/chip/css';
 import 'framework7/components/panel/css';
+import 'framework7/components/dialog/css';
+import 'framework7/components/toast/css';
 import 'framework7/components/smart-select/css';
 import 'framework7/components/searchbar/css';
 import 'framework7/components/popup/css';
 import pool from './pool.js';
 import PRESETS from './presets.json';
 
-Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar, Popup]);
+Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar, Popup, Dialog, Toast]);
 
 (function () {
   'use strict';
@@ -91,7 +95,55 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   function saveFav() {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(FAV))); } catch (e) {}
   }
-  var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','紅樓夢','三國演義','水滸傳','西遊記','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
+
+  /* ---------- favorites transfer ---------- */
+  function encodeFav() {
+    var s = Array.from(FAV).join(',');
+    return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeFav(str) {
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var txt = decodeURIComponent(escape(atob(s)));
+    return txt.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function addFavs(names) {
+    var n = 0;
+    names.forEach(function (name) {
+      if (/^[\u4e00-\u9fa5]{1,2}$/.test(name) && !FAV.has(name)) { FAV.add(name); n++; }
+    });
+    if (n) saveFav();
+    return n;
+  }
+
+  function toast(text) {
+    app.toast.create({ text: text, closeTimeout: 1500, position: 'center' }).open();
+  }
+
+  (function () {
+    var m = /^#f=(.+)$/.exec(location.hash || '');
+    if (!m) return;
+    var n = 0;
+    try { n = addFavs(decodeFav(m[1])); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    if (n) setTimeout(function () { toast('已导入 ' + n + ' 个收藏'); }, 500);
+  })();
+
+  function shareUrl() {
+    return location.origin + location.pathname + '#f=' + encodeFav();
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () {
+        app.dialog.alert(text, '复制失败，请手动复制');
+      });
+    } else {
+      app.dialog.alert(text, '复制失败，请手动复制');
+    }
+  }  var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','紅樓夢','三國演義','水滸傳','西遊記','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
   (function () {
     var seen = {};
     Object.keys(PRESETS).forEach(function (n) {
@@ -665,7 +717,45 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     renderFavList();
     app.panel.open('#fav-panel');
   });
-  favListEl.addEventListener('click', function (e) {
+  document.getElementById('fav-share').addEventListener('click', function () {
+    if (!FAV.size) { toast('还没有收藏'); return; }
+    copyText(shareUrl(), '链接已复制');
+  });
+
+  document.getElementById('fav-export').addEventListener('click', function () {
+    if (!FAV.size) { toast('还没有收藏'); return; }
+    copyText(Array.from(FAV).join('\n'), '清单已复制');
+  });
+
+  document.getElementById('fav-import').addEventListener('click', function () {
+    var dlg = app.dialog.create({
+      title: '导入收藏',
+      content: '<div class="dialog-input-field input"><textarea class="dialog-textarea" rows="5" placeholder="粘贴分享链接，或每行一个名字"></textarea></div>',
+      buttons: [
+        { text: '取消' },
+        {
+          text: '导入',
+          strong: true,
+          onClick: function (dialog) {
+            var txt = String(dialog.$el.find('.dialog-textarea').val() || '').trim();
+            if (!txt) return;
+            var names = [];
+            var m = /#f=(.+)$/.exec(txt);
+            if (m) {
+              try { names = decodeFav(m[1]); } catch (e) { names = []; }
+            } else {
+              names = txt.split(/[\s,，、]+/).filter(Boolean);
+            }
+            var n = addFavs(names);
+            renderFavList();
+            apply(true);
+            toast(n ? '已导入 ' + n + ' 个' : '没有新的收藏');
+          }
+        }
+      ]
+    });
+    dlg.open();
+  });  favListEl.addEventListener('click', function (e) {
     var b = e.target.closest('.fav-del');
     if (!b) return;
     FAV.delete(b.getAttribute('data-n'));

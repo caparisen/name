@@ -48,3 +48,5 @@ button, input, textarea, select { font-family: inherit; }
 #vl .item-inner { padding-top: 8px; padding-bottom: 8px; }.chip.elchip.chip-stroke { background: #dde8fb; color: #2f66b3; margin-left: 6px; }
 #vl .item-text b { font-weight: 600; color: #111; text-decoration: underline; }
 .src-note { margin: 0; font-size: 12px; line-height: 1.7; color: #6b7280; }
+.dialog-textarea { width: 100%; min-height: 96px; border: 0; background: transparent; font-size: 15px; color: #000; resize: none; outline: none; }
+#fav-panel .page-content { padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom)); }
