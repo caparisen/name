@@ -406,7 +406,9 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   function entryLines(pr) {
     var s = citeText(pr), w = 0;
     for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 13 : 7;
-    return w > 365 ? 2 : 1;
+    var el = document.getElementById('vl');
+    var avail = (el ? el.clientWidth : 393) - 34;
+    return w > avail ? 2 : 1;
   }
 
   function rowHeight(item) {
