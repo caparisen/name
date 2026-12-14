@@ -92,8 +92,18 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     }
   } catch (e) {}
 
+  function syncFavCount() {
+    var badge = document.getElementById('fav-count');
+    if (!badge) return;
+    badge.textContent = FAV.size;
+    badge.hidden = FAV.size === 0;
+
+    sizeNavbar();
+  }
+
   function saveFav() {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(FAV))); } catch (e) {}
+    syncFavCount();
   }
 
   /* ---------- favorites transfer ---------- */
@@ -427,6 +437,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       '</div></div></li>';
   }
 
+  syncFavCount();
+
   var listEl = document.getElementById('vl');
   var totalEl = document.getElementById('total');
   var emptyEl = document.getElementById('empty');
@@ -656,6 +668,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     if (FAV.has(n)) { FAV.delete(n); b.textContent = '☆'; b.style.color = '#c9ced6'; }
     else { FAV.add(n); b.textContent = '★'; b.style.color = '#e0a13c'; }
     saveFav();
+    syncFavCount();
     if (ST.onlyFav) apply(false, true);
   });
 
@@ -701,15 +714,23 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   var favListEl = document.querySelector('#fav-list ul');
   var favEmptyEl = document.getElementById('fav-empty');
 
+  function favItem(name) {
+    var a = BY_CHAR[name.charAt(0)];
+    var b = name.length > 1 ? BY_CHAR[name.charAt(1)] : null;
+    if (!a) return null;
+    return [a, b, 0, a.s + (b ? b.s : 0)];
+  }
+
   function renderFavList() {
     var names = Array.from(FAV);
-    favListEl.innerHTML = names.map(function (n) {
-      return '<li><div class="item-content"><div class="item-inner">' +
-        '<div class="item-title">黄' + n + '</div>' +
-        '<div class="item-after"><a class="link fav-del" data-n="' + n + '">移除</a></div>' +
-        '</div></div></li>';
-    }).join('');
+    var html = '';
+    names.forEach(function (n) {
+      var item = favItem(n);
+      if (item) html += itemHtml(item, 0);
+    });
+    favListEl.innerHTML = html;
     favEmptyEl.hidden = names.length > 0;
+    syncFavCount();
   }
 
 
@@ -756,7 +777,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     });
     dlg.open();
   });  favListEl.addEventListener('click', function (e) {
-    var b = e.target.closest('.fav-del');
+    var b = e.target.closest('.starbtn');
     if (!b) return;
     FAV.delete(b.getAttribute('data-n'));
     saveFav();

@@ -18,24 +18,29 @@
         <div class="navbar-inner">
           <div class="title">黄姓取名<span class="cnt" id="total">（0）</span></div>
           <div class="right">
-            <a class="link" id="open-fav">收藏</a>
+            <a class="link" id="open-fav">收藏<span class="badge" id="fav-count" hidden></span></a>
             <a class="link" id="open-filter">筛选</a>
           </div>
         </div>
       </div>
-      <form class="searchbar" id="search">
-        <div class="searchbar-inner">
-          <div class="searchbar-input-wrap">
-            <input type="search" placeholder="搜索名字或拼音">
-            <i class="searchbar-icon"></i>
-            <span class="input-clear-button"></span>
-          </div>
-        </div>
-      </form>
+
       <div class="page-content" id="content">
         <div class="searchbar-backdrop"></div>
         <div class="list virtual-list media-list list-strong list-dividers-ios" id="vl"></div>
         <div class="block" id="empty" hidden>没有符合条件的组合</div>
+      </div>
+      <div class="toolbar toolbar-bottom" id="search-toolbar">
+        <div class="toolbar-inner">
+          <form class="searchbar" id="search">
+            <div class="searchbar-inner">
+              <div class="searchbar-input-wrap">
+                <input type="search" placeholder="搜索名字或拼音">
+                <i class="searchbar-icon"></i>
+                <span class="input-clear-button"></span>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>

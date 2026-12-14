@@ -50,3 +50,8 @@ button, input, textarea, select { font-family: inherit; }
 .src-note { margin: 0; font-size: 12px; line-height: 1.7; color: #6b7280; }
 .dialog-textarea { width: 100%; min-height: 96px; border: 0; background: transparent; font-size: 15px; color: #000; resize: none; outline: none; }
 #fav-panel .page-content { padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom)); }
+#search-toolbar .searchbar { margin: 0; width: 100%; }
+#search-toolbar .toolbar-inner { padding: 8px 12px; }
+#content { padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom)); }
+#search .searchbar-input-wrap { -webkit-backdrop-filter: saturate(1.8) blur(12px); backdrop-filter: saturate(1.8) blur(12px); }
+#fav-count[hidden] {display: none}
