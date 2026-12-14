@@ -94,7 +94,10 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','紅樓夢','三國演義','水滸傳','西遊記','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
   (function () {
     var seen = {};
-    Object.keys(PRESETS).forEach(function (n) { seen[PRESETS[n][0]] = true; });
+    Object.keys(PRESETS).forEach(function (n) {
+      var arr = PRESETS[n];
+      for (var i = 0; i < arr.length; i++) seen[arr[i][0]] = true;
+    });
     var list = BOOK_ORDER.filter(function (b) { return seen[b]; });
     Object.keys(seen).forEach(function (b) { if (BOOK_ORDER.indexOf(b) < 0) list.push(b); });
     var el = document.getElementById('src-note');
