@@ -78,3 +78,4 @@ button, input, textarea, select { font-family: inherit; }
   border-radius: 3px;
   background: #666;
 }
+#vl li.row-alt, #fav-list li.row-alt { background: #f5f6f8; }

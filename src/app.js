@@ -429,7 +429,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     return h;
   }
 
-  function itemHtml(item, top, avail) {
+  function itemHtml(item, top, avail, alt) {
     var a = item[0], b = item[1];
     var name = a.c + (b ? b.c : '');
     var on = FAV.has(name);
@@ -442,7 +442,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     }
     var hh = rowHeight(item, avail);
     var sty = (top === null) ? '' : ' style="top:' + top + 'px;height:' + hh + 'px"';
-    return '<li' + sty + '><div class="item-content"><div class="item-inner">' +
+    return '<li' + (alt ? ' class="row-alt"' : '') + sty + '><div class="item-content"><div class="item-inner">' +
       '<div class="item-title-row"><div class="item-title">黄' + name + '</div>' +
       '<a class="link starbtn" data-n="' + name + '" style="margin-left:auto;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
       '</div>' +
@@ -469,7 +469,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     var y = d.topPosition;
     var avail = availWidth(listEl);
     for (i = 0; i < items.length; i++) {
-      h += itemHtml(items[i], y, avail);
+      h += itemHtml(items[i], y, avail, ((d.fromIndex || 0) + i) % 2 === 1);
       y += rowHeight(items[i], avail);
     }
     wrap.style.height = d.listHeight + 'px';
@@ -740,9 +740,9 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     var names = Array.from(FAV);
     var html = '';
     var avail = availWidth(favListEl);
-    names.forEach(function (n) {
+    names.forEach(function (n, idx) {
       var item = favItem(n);
-      if (item) html += itemHtml(item, null, avail);
+      if (item) html += itemHtml(item, null, avail, idx % 2 === 1);
     });
     favListEl.innerHTML = html;
     favEmptyEl.hidden = names.length > 0;
