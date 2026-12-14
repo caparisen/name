@@ -136,10 +136,16 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   (function () {
     var m = /^#f=(.+)$/.exec(location.hash || '');
     if (!m) return;
-    var n = 0;
-    try { n = addFavs(decodeFav(m[1])); } catch (e) {}
+    var names = [];
+    try { names = decodeFav(m[1]); } catch (e) {}
     history.replaceState(null, '', location.pathname + location.search);
-    if (n) setTimeout(function () { toast('已导入 ' + n + ' 个收藏'); }, 500);
+    if (!names.length) return;
+    var n = addFavs(names);
+    setTimeout(function () {
+      renderFavList();
+      app.panel.open('#fav-panel');
+      toast(n ? '已导入 ' + n + ' 个收藏' : '收藏已在列表中');
+    }, 400);
   })();
 
   function shareUrl() {
