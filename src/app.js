@@ -91,7 +91,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   function saveFav() {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(FAV))); } catch (e) {}
   }
-  var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
+  var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','紅樓夢','三國演義','水滸傳','西遊記','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
   (function () {
     var seen = {};
     Object.keys(PRESETS).forEach(function (n) { seen[PRESETS[n][0]] = true; });
@@ -268,7 +268,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       if (ST.onlyFav && !FAV.has(a.c + (b ? b.c : ''))) return false;
       if (ST.pt >= 0) {
         var pr = PRESETS[a.c + (b ? b.c : '')];
-        if (!pr || TIER[pr[4]] > ST.pt) return false;
+        if (!pr || TIER[pr[0][4]] > ST.pt) return false;
       }
       return true;
     }
@@ -295,7 +295,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       for (i = 0; i < w1.length; i++) { a = w1[i]; if (keep(a, null)) out.push([a, null, 3, a.s]); }
     }
     if (ST.so) {
-      function pt(it) { var pr = PRESETS[it[0].c + (it[1] ? it[1].c : '')]; return pr ? TIER[pr[4]] : 9; }
+      function pt(it) { var pr = PRESETS[it[0].c + (it[1] ? it[1].c : '')]; return pr ? TIER[pr[0][4]] : 9; }
       out.sort(function (x, y) {
         var px = pt(x), py = pt(y);
         if (px !== py) return px - py;
@@ -337,12 +337,18 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     return pr[3] + ' -- ' + citeTail(pr);
   }
 
-  function rowHeight(item) {
-    var pr = PRESETS[item[0].c + (item[1] ? item[1].c : '')];
-    if (!pr) return 72;
+  function entryLines(pr) {
     var s = citeText(pr), w = 0;
     for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 13 : 7;
-    return w > 365 ? 112 : 94;
+    return w > 365 ? 2 : 1;
+  }
+
+  function rowHeight(item) {
+    var arr = PRESETS[item[0].c + (item[1] ? item[1].c : '')];
+    if (!arr) return 72;
+    var h = 72;
+    for (var i = 0; i < arr.length; i++) h += 4 + 18 * entryLines(arr[i]);
+    return h;
   }
 
   function itemHtml(item, top) {
@@ -350,14 +356,19 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     var name = a.c + (b ? b.c : '');
     var on = FAV.has(name);
     var pr = PRESETS[name];
-    var cite = pr ? hlQuote(pr[3], a.c, b ? b.c : '') + ' -- ' + citeTail(pr) : '';
+    var cite = '';
+    if (pr) {
+      for (var ci = 0; ci < pr.length; ci++) {
+        cite += '<div class="item-text">' + hlQuote(pr[ci][3], a.c, b ? b.c : '') + ' -- ' + citeTail(pr[ci]) + '</div>';
+      }
+    }
     var hh = rowHeight(item);
     return '<li style="top:' + top + 'px;height:' + hh + 'px"><div class="item-content"><div class="item-inner">' +
       '<div class="item-title-row"><div class="item-title">黄' + name + '</div>' +
       '<a class="link starbtn" data-n="' + name + '" style="margin-left:auto;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
       '</div>' +
       '<div class="item-subtitle">' + a.py + (b ? ' ' + b.py : '') + elChips(a.el, b) + '<span class="chip elchip chip-stroke">' + item[3] + ' 画</span></div>' +
-      (cite ? '<div class="item-text">' + cite + '</div>' : '') +
+      cite +
       '</div></div></li>';
   }
 

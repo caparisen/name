@@ -448,6 +448,38 @@
       "rank": 24.84,
       "parser": "text",
       "book": "南唐二主詞"
+    },
+    {
+      "files": [
+        "cb/名著_红楼梦.txt"
+      ],
+      "rank": 26.1,
+      "parser": "novel",
+      "book": "紅樓夢"
+    },
+    {
+      "files": [
+        "cb/名著_三国演义.txt"
+      ],
+      "rank": 26.2,
+      "parser": "novel",
+      "book": "三國演義"
+    },
+    {
+      "files": [
+        "cb/名著_水浒传.txt"
+      ],
+      "rank": 26.3,
+      "parser": "novel",
+      "book": "水滸傳"
+    },
+    {
+      "files": [
+        "cb/名著_西游记.txt"
+      ],
+      "rank": 26.4,
+      "parser": "novel",
+      "book": "西遊記"
     }
   ]
 }

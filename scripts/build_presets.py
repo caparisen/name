@@ -40,6 +40,74 @@ def clauses_of(text):
     return [p.strip() for p in SPLIT.split(text) if len(p.strip()) >= 2]
 
 
+NARR = set("的了着道说曰云便却都就又把被将给对从向与和同及并且但因为所以如果时们你他她它这那怎什")
+
+IDIOMS = None
+
+
+def load_idioms(corpus):
+    global IDIOMS
+    if IDIOMS is not None:
+        return IDIOMS
+    path = os.path.join(corpus, "idiom.json")
+    words = set()
+    data = load_json(path) if os.path.exists(path) else None
+    if isinstance(data, list):
+        for row in data:
+            w = row.get("word") if isinstance(row, dict) else None
+            if isinstance(w, str) and len(w) == 4:
+                words.add(w)
+    IDIOMS = words
+    return words
+
+
+def novel_seq(text, idioms):
+    """只保留韵文（连续 4 句以上五/七言）和四字成语、歇后语。"""
+    s = re.sub(r"[\s　]", "", text)
+    parts = re.split(r"([，。；！？：、．])", s)
+    cls, buf = [], ""
+    for p in parts:
+        if p and re.fullmatch(r"[，。；！？：、．]", p):
+            cls.append(buf)
+            buf = ""
+        else:
+            buf += p or ""
+    if buf:
+        cls.append(buf)
+    cls = [c.strip() for c in cls]
+    bad = set("“”‘’「」『』《》") | {'"', "'"}
+    cls = ["" if (set(c) & bad) else c for c in cls]
+
+    keep, adj = set(), set()
+    n = len(cls)
+    i = 0
+    while i < n:
+        if len(cls[i]) in (5, 7) and not (set(cls[i]) & NARR):
+            j = i
+            while j < n and len(cls[j]) in (5, 7) and not (set(cls[j]) & NARR):
+                j += 1
+            if j - i >= 4:
+                for k in range(i, j):
+                    keep.add(k)
+                for k in range(i, j - 1):
+                    adj.add(k)
+            i = j
+        else:
+            i += 1
+
+    for k, c in enumerate(cls):
+        if c in idioms:
+            keep.add(k)
+
+    order = sorted(keep)
+    pos = {old: new for new, old in enumerate(order)}
+    seq = [cls[old] for old in order]
+    allowed = set()
+    for old in adj:
+        if old in pos and (old + 1) in pos:
+            allowed.add(pos[old])
+    return seq, allowed
+
 def units_json(data):
     out = []
 
@@ -86,11 +154,13 @@ def load_pool():
     return {r[0]: r[1] for r in pool}  # char -> element
 
 
-CACHE_VERSION = "2"
+CACHE_VERSION = "3"
+MAX_ENTRIES = 3
 
 
-def book_signature(files):
+def book_signature(files, parser=""):
     h = hashlib.sha1(CACHE_VERSION.encode("utf-8"))
+    h.update(parser.encode("utf-8"))
     for f in files:
         st = os.stat(f)
         h.update(("%s:%d:%d;" % (os.path.basename(f), st.st_size, int(st.st_mtime))).encode("utf-8"))
@@ -106,12 +176,26 @@ def scan_book(files, parser, chars):
         if cur is None or (tier, len(line)) < (cur[0], len(cur[3])):
             best[name] = [tier, title, author, line]
 
+    idioms = load_idioms(os.path.normpath(os.path.join(ROOT, "..", ".corpus"))) if parser == "novel" else None
     for path in files:
-        units = units_json(load_json(path)) if parser == "json" else units_text(path)
+        if parser == "novel":
+            raw = open(path, "rb").read()
+            for enc in ("utf-8-sig", "utf-8", "gb18030"):
+                try:
+                    text = raw.decode(enc)
+                    break
+                except Exception:
+                    text = ""
+            seq, adj = novel_seq(text, idioms)
+            units = [("", "", None)]
+        else:
+            units = units_json(load_json(path)) if parser == "json" else units_text(path)
         for title, author, paragraphs in units:
-            seq = []
-            for p in paragraphs:
-                seq.extend(clauses_of(p))
+            if parser != "novel":
+                seq = []
+                for p in paragraphs:
+                    seq.extend(clauses_of(p))
+                adj = None
             if not seq:
                 continue
             # 单句内
@@ -129,6 +213,8 @@ def scan_book(files, parser, chars):
                             consider(a + b, 1, title, author, cl)
             # 相邻两句
             for i in range(len(seq) - 1):
+                if adj is not None and i not in adj:
+                    continue
                 left = [ch for ch in dict.fromkeys(seq[i]) if ch in chars]
                 right = [ch for ch in dict.fromkeys(seq[i + 1]) if ch in chars]
                 if not left or not right:
@@ -159,7 +245,7 @@ def main():
         if not files:
             stats.append((book, 0, "missing"))
             continue
-        sig = book_signature(files)
+        sig = book_signature(files, entry.get("parser", ""))
         cache_path = os.path.join(CACHE, book + ".json")
         data = None
         if os.path.exists(cache_path):
@@ -194,18 +280,27 @@ def main():
                 continue
             if tier == 2 and r > 29:
                 continue
-            cur = merged.get(name)
-            key = (tier, r, len(line))
-            if cur is None or key < cur[0]:
-                merged[name] = (key, [book, title, author, line, TIER_NAME[tier]])
+            merged.setdefault(name, []).append(((tier, r, len(line)), [book, title, author, line, TIER_NAME[tier]]))
 
-    presets = {name: v[1] for name, v in sorted(merged.items())}
+    presets = {}
+    for name, lst in sorted(merged.items()):
+        lst.sort(key=lambda x: x[0])
+        out, seen = [], set()
+        for k, e in lst:
+            if e[0] in seen:
+                continue
+            seen.add(e[0])
+            out.append(e)
+            if len(out) >= MAX_ENTRIES:
+                break
+        presets[name] = out
     with io.open(OUT, "w", encoding="utf-8") as f:
         f.write(json.dumps(presets, ensure_ascii=False, separators=(",", ":")))
 
     tier_count = {}
     for v in presets.values():
-        tier_count[v[4]] = tier_count.get(v[4], 0) + 1
+        k = v[0][4]
+        tier_count[k] = tier_count.get(k, 0) + 1
     print("books:", len(results), "names:", len(presets), "tiers:", tier_count)
     print("size KB:", round(os.path.getsize(OUT) / 1024, 1))
     for book, n, how in stats:
