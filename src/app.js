@@ -43,7 +43,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     el: '#sheet',
     backdrop: true,
     closeByBackdrop: true,
-    swipeToClose: false,
+    swipeToClose: true,
+    backdrop: true
   });
 
   app.searchbar.create({

@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "vite build",
-    "deploy": "vite build && gh-pages -d dist -m deploy"
+    "deploy": "vite build && gh-pages -d dist -m deploy",
+    "release": "vite build && node scripts/copy-dist.mjs"
   },
   "type": "module"
 }

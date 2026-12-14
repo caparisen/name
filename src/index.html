@@ -19,7 +19,6 @@
           <div class="title">黄姓取名<span class="cnt" id="total">（0）</span></div>
           <div class="right">
             <a class="link" id="open-fav">收藏<span class="badge" id="fav-count" hidden></span></a>
-            <a class="link" id="open-filter">筛选</a>
           </div>
         </div>
       </div>
@@ -40,6 +39,9 @@
               </div>
             </div>
           </form>
+          <div class="toolbar-pane">
+            <a class="link" id="open-filter">筛选</a>
+          </div>
         </div>
       </div>
     </div>
@@ -57,7 +59,7 @@
         </div>
         <div class="page-content">
 
-          <div class="list list-strong inset list-dividers-ios" id="fav-list"><ul></ul></div>
+          <div class="list media-list list-strong inset list-dividers-ios" id="fav-list"><ul></ul></div>
           <div class="block" id="fav-empty">还没有收藏</div>
         </div>
         <div class="toolbar toolbar-bottom">
@@ -74,14 +76,16 @@
   </div>
 
   <div class="sheet-modal filter-sheet" id="sheet">
-    <div class="toolbar toolbar-top">
+    <div class="toolbar toolbar-bottom">
       <div class="toolbar-inner">
-        <a class="link" id="btn-reset">重置</a>
-        <div class="title">筛选</div>
-        <a class="link" id="btn-done">完成</a>
+        <div class="toolbar-pane">
+          <a class="link" id="btn-reset">重置</a>
+          <a class="link" id="btn-done">完成</a>
+        </div>
       </div>
     </div>
     <div class="sheet-modal-inner">
+      <div class="swipe-handler"></div>
       <div class="page-content">
         <div class="block-title">组合方式</div>
         <div class="block block-strong">
