@@ -1,0 +1,453 @@
+{
+  "corpusDir": "../.corpus",
+  "books": [
+    {
+      "book": "诗经",
+      "rank": 0,
+      "parser": "json",
+      "files": [
+        "shijing.json"
+      ]
+    },
+    {
+      "book": "楚辞",
+      "rank": 1,
+      "parser": "json",
+      "files": [
+        "chuci.json"
+      ]
+    },
+    {
+      "book": "周易",
+      "rank": 2,
+      "parser": "text",
+      "files": [
+        "cb/经书_周易.txt"
+      ]
+    },
+    {
+      "book": "尚書",
+      "rank": 3,
+      "parser": "text",
+      "files": [
+        "cb/经书_尚書.txt"
+      ]
+    },
+    {
+      "book": "禮記",
+      "rank": 4,
+      "parser": "text",
+      "files": [
+        "cb/经书_禮記.txt"
+      ]
+    },
+    {
+      "book": "春秋左傳",
+      "rank": 5,
+      "parser": "text",
+      "files": [
+        "cb/经书_春秋左傳.txt"
+      ]
+    },
+    {
+      "book": "周禮",
+      "rank": 6,
+      "parser": "text",
+      "files": [
+        "cb/经书_周禮.txt"
+      ]
+    },
+    {
+      "book": "儀禮",
+      "rank": 7,
+      "parser": "text",
+      "files": [
+        "cb/经书_儀禮.txt"
+      ]
+    },
+    {
+      "book": "孝經",
+      "rank": 8,
+      "parser": "text",
+      "files": [
+        "cb/经书_孝經.txt"
+      ]
+    },
+    {
+      "book": "春秋穀梁傳",
+      "rank": 9,
+      "parser": "text",
+      "files": [
+        "cb/经书_春秋穀梁傳.txt"
+      ]
+    },
+    {
+      "book": "論語",
+      "rank": 10,
+      "parser": "json",
+      "files": [
+        "lunyu.json"
+      ]
+    },
+    {
+      "book": "孟子",
+      "rank": 11,
+      "parser": "json",
+      "files": [
+        "mengzi.json"
+      ]
+    },
+    {
+      "book": "大學",
+      "rank": 12,
+      "parser": "json",
+      "files": [
+        "daxue.json"
+      ]
+    },
+    {
+      "book": "中庸",
+      "rank": 13,
+      "parser": "json",
+      "files": [
+        "zhongyong.json"
+      ]
+    },
+    {
+      "book": "道德經",
+      "rank": 14,
+      "parser": "text",
+      "files": [
+        "cb/子书_道德經.txt"
+      ]
+    },
+    {
+      "book": "莊子",
+      "rank": 15,
+      "parser": "text",
+      "files": [
+        "cb/子书_莊子.txt"
+      ]
+    },
+    {
+      "book": "荀子",
+      "rank": 16,
+      "parser": "text",
+      "files": [
+        "cb/子书_荀子.txt"
+      ]
+    },
+    {
+      "book": "韓非子",
+      "rank": 17,
+      "parser": "text",
+      "files": [
+        "cb/子书_韓非子.txt"
+      ]
+    },
+    {
+      "book": "淮南子",
+      "rank": 18,
+      "parser": "text",
+      "files": [
+        "cb/子书_淮南子-汉-刘安.txt"
+      ]
+    },
+    {
+      "book": "列子",
+      "rank": 19,
+      "parser": "text",
+      "files": [
+        "cb/子书_列子.txt"
+      ]
+    },
+    {
+      "book": "墨子",
+      "rank": 20,
+      "parser": "text",
+      "files": [
+        "cb/子书_墨子.txt"
+      ]
+    },
+    {
+      "book": "管子",
+      "rank": 21,
+      "parser": "text",
+      "files": [
+        "cb/子书_管子.txt"
+      ]
+    },
+    {
+      "book": "吕氏春秋",
+      "rank": 22,
+      "parser": "text",
+      "files": [
+        "cb/子书_吕氏春秋-战国-吕不韦.txt"
+      ]
+    },
+    {
+      "book": "商君書",
+      "rank": 23,
+      "parser": "text",
+      "files": [
+        "cb/子书_商君書.txt"
+      ]
+    },
+    {
+      "book": "晏子春秋",
+      "rank": 24,
+      "parser": "text",
+      "files": [
+        "cb/子书_晏子春秋-春秋齐-晏婴.txt"
+      ]
+    },
+    {
+      "book": "古文觀止",
+      "rank": 25,
+      "parser": "json",
+      "files": [
+        "guwen.json"
+      ]
+    },
+    {
+      "book": "唐詩三百首",
+      "rank": 26,
+      "parser": "json",
+      "files": [
+        "tang300.json"
+      ]
+    },
+    {
+      "book": "千家詩",
+      "rank": 27,
+      "parser": "json",
+      "files": [
+        "qianjiashi.json"
+      ]
+    },
+    {
+      "book": "聲律啟蒙",
+      "rank": 28,
+      "parser": "json",
+      "files": [
+        "shenglv.json"
+      ]
+    },
+    {
+      "book": "宋詞三百首",
+      "rank": 29,
+      "parser": "json",
+      "files": [
+        "song300.json"
+      ]
+    },
+    {
+      "book": "全唐詩",
+      "rank": 30,
+      "parser": "json",
+      "files": [
+        "tang.*.json"
+      ]
+    },
+    {
+      "book": "全宋詞",
+      "rank": 31,
+      "parser": "json",
+      "files": [
+        "ci.*.json"
+      ]
+    },
+    {
+      "book": "元曲",
+      "rank": 32,
+      "parser": "json",
+      "files": [
+        "yuanqu.json"
+      ]
+    },
+    {
+      "book": "納蘭詞",
+      "rank": 33,
+      "parser": "json",
+      "files": [
+        "nalan.json"
+      ]
+    },
+    {
+      "book": "曹操詩",
+      "rank": 34,
+      "parser": "json",
+      "files": [
+        "caocao.json"
+      ]
+    },
+    {
+      "book": "幽夢影",
+      "rank": 35,
+      "parser": "json",
+      "files": [
+        "youmengying.json"
+      ]
+    },
+    {
+      "book": "千字文",
+      "rank": 36,
+      "parser": "json",
+      "files": [
+        "qianziwen.json"
+      ]
+    },
+    {
+      "book": "百家姓",
+      "rank": 37,
+      "parser": "json",
+      "files": [
+        "baijiaxing.json"
+      ]
+    },
+    {
+      "book": "三字經",
+      "rank": 38,
+      "parser": "json",
+      "files": [
+        "sanzijing.json"
+      ]
+    },
+    {
+      "book": "弟子規",
+      "rank": 39,
+      "parser": "json",
+      "files": [
+        "dizigui.json"
+      ]
+    },
+    {
+      "book": "朱子家訓",
+      "rank": 40,
+      "parser": "json",
+      "files": [
+        "zhuzi.json"
+      ]
+    },
+    {
+      "book": "增廣賢文",
+      "rank": 41,
+      "parser": "json",
+      "files": [
+        "zengguang.json"
+      ]
+    },
+    {
+      "book": "幼學瓊林",
+      "rank": 42,
+      "parser": "json",
+      "files": [
+        "youxue.json"
+      ]
+    },
+    {
+      "book": "文字蒙求",
+      "rank": 43,
+      "parser": "json",
+      "files": [
+        "wenzimengqiu.json"
+      ]
+    },
+    {
+      "files": [
+        "cb/新_昭明文選.txt"
+      ],
+      "rank": 24.1,
+      "parser": "text",
+      "book": "昭明文選"
+    },
+    {
+      "files": [
+        "cb/新_乐府诗集-宋-郭茂倩.txt"
+      ],
+      "rank": 24.2,
+      "parser": "text",
+      "book": "樂府詩集"
+    },
+    {
+      "files": [
+        "cb/新_玉台新咏-南朝陈-徐陵.txt"
+      ],
+      "rank": 24.3,
+      "parser": "text",
+      "book": "玉臺新詠"
+    },
+    {
+      "files": [
+        "cb/新_世說新語.txt"
+      ],
+      "rank": 24.4,
+      "parser": "text",
+      "book": "世說新語"
+    },
+    {
+      "files": [
+        "cb/新_文心雕龍.txt"
+      ],
+      "rank": 24.5,
+      "parser": "text",
+      "book": "文心雕龍"
+    },
+    {
+      "files": [
+        "cb/新_史記.txt"
+      ],
+      "rank": 24.6,
+      "parser": "text",
+      "book": "史記"
+    },
+    {
+      "files": [
+        "cb/新_漢書.txt"
+      ],
+      "rank": 24.7,
+      "parser": "text",
+      "book": "漢書"
+    },
+    {
+      "files": [
+        "cb/新_颜氏家训-南北朝-颜之推.txt"
+      ],
+      "rank": 24.8,
+      "parser": "text",
+      "book": "顏氏家訓"
+    },
+    {
+      "files": [
+        "cb/新_金剛經.txt"
+      ],
+      "rank": 24.81,
+      "parser": "text",
+      "book": "金剛經"
+    },
+    {
+      "files": [
+        "cb/新_六祖壇經.txt"
+      ],
+      "rank": 24.82,
+      "parser": "text",
+      "book": "六祖壇經"
+    },
+    {
+      "files": [
+        "cb/新_花间集.txt"
+      ],
+      "rank": 24.83,
+      "parser": "text",
+      "book": "花間集"
+    },
+    {
+      "files": [
+        "cb/新_南唐二主词.txt"
+      ],
+      "rank": 24.84,
+      "parser": "text",
+      "book": "南唐二主詞"
+    }
+  ]
+}

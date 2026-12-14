@@ -14,18 +14,19 @@ import 'framework7/components/toggle/css';
 import 'framework7/components/virtual-list/css';
 import 'framework7/components/grid/css';
 import 'framework7/components/typography/css';
+import 'framework7/components/chip/css';
 import 'framework7/components/panel/css';
 import 'framework7/components/smart-select/css';
 import 'framework7/components/searchbar/css';
 import 'framework7/components/popup/css';
 import pool from './pool.js';
+import PRESETS from './presets.json';
 
 Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar, Popup]);
 
 (function () {
   'use strict';
 
-  var ITEM_H = 72;
 
   var app = new Framework7({
     el: '#app',
@@ -77,7 +78,6 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     DOMS.tmin = mn;
     DOMS.tmax = mx;
   })();
-
   /* ---------- favorites ---------- */
   var FAV_KEY = 'huangname.fav.v1';
   var FAV = new Set();
@@ -91,7 +91,15 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   function saveFav() {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(FAV))); } catch (e) {}
   }
-
+  var BOOK_ORDER = ['诗经','楚辞','周易','尚書','禮記','春秋左傳','周禮','儀禮','孝經','春秋穀梁傳','論語','孟子','大學','中庸','道德經','莊子','荀子','韓非子','淮南子','列子','墨子','管子','吕氏春秋','商君書','晏子春秋','昭明文選','樂府詩集','玉臺新詠','世說新語','文心雕龍','史記','漢書','顏氏家訓','金剛經','六祖壇經','花間集','南唐二主詞','古文觀止','唐詩三百首','千家詩','聲律啟蒙','宋詞三百首','全唐詩','全宋詞','元曲','納蘭詞','曹操詩','幽夢影','千字文','百家姓','三字經','弟子規','朱子家訓','增廣賢文','幼學瓊林','文字蒙求'];
+  (function () {
+    var seen = {};
+    Object.keys(PRESETS).forEach(function (n) { seen[PRESETS[n][0]] = true; });
+    var list = BOOK_ORDER.filter(function (b) { return seen[b]; });
+    Object.keys(seen).forEach(function (b) { if (BOOK_ORDER.indexOf(b) < 0) list.push(b); });
+    var el = document.getElementById('src-note');
+    if (el) el.textContent = list.join('、');
+  })();
   /* ---------- state ---------- */
   var ST;
   function resetState() {
@@ -101,6 +109,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       smin: DOMS.smin, smax: DOMS.smax,
       tmin: DOMS.tmin, tmax: DOMS.tmax,
       onlyFav: false,
+      pt: -1,
+      so: 0,
       ban: new Set(),
       allow: new Set(),
       g: { wood: false, fire: false, fem: false, poly: false },
@@ -120,6 +130,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     if (ST.smin !== DOMS.smin || ST.smax !== DOMS.smax) q.push('s=' + ST.smin + '-' + ST.smax);
     if (ST.tmin !== DOMS.tmin || ST.tmax !== DOMS.tmax) q.push('c=' + ST.tmin + '-' + ST.tmax);
     if (ST.ban.size) q.push('b=' + Array.from(ST.ban).join(''));
+    if (ST.pt >= 0) q.push('pt=' + ST.pt);
+    if (ST.so) q.push('so=1');
     var gm = (ST.g.wood ? 1 : 0) | (ST.g.fire ? 2 : 0) | (ST.g.fem ? 4 : 0) | (ST.g.poly ? 8 : 0);
     if (gm) q.push('g=' + gm);
     if (ST.allow.size) q.push('a=' + Array.from(ST.allow).join(''));
@@ -196,12 +208,15 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     if (sp.has('a')) {
       sp.get('a').split('').forEach(function (ch) { if (BY_CHAR[ch]) ST.allow.add(ch); });
     }
+    if (sp.has('pt')) { var pv = parseInt(sp.get('pt'), 10); if (pv >= 0 && pv <= 2) ST.pt = pv; }
+    if (sp.get('so') === '1') ST.so = 1;
     if (sp.get('f1') && BY_CHAR[sp.get('f1')]) ST.fix1 = sp.get('f1');
     if (sp.get('f2') && BY_CHAR[sp.get('f2')]) ST.fix2 = sp.get('f2');
   }
 
   /* ---------- search ---------- */
   var SEARCH = '';
+  var TIER = { 连用: 0, 同句: 1, 邻句: 2 };
 
   function matches(c, b) {
     if (!SEARCH) return true;
@@ -251,6 +266,10 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       var s = a.s + (b ? b.s : 0);
       if (b && (s < ST.tmin || s > ST.tmax)) return false;
       if (ST.onlyFav && !FAV.has(a.c + (b ? b.c : ''))) return false;
+      if (ST.pt >= 0) {
+        var pr = PRESETS[a.c + (b ? b.c : '')];
+        if (!pr || TIER[pr[4]] > ST.pt) return false;
+      }
       return true;
     }
     var out = [], j, a, b;
@@ -275,25 +294,70 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     if (ST.p.sg) {
       for (i = 0; i < w1.length; i++) { a = w1[i]; if (keep(a, null)) out.push([a, null, 3, a.s]); }
     }
-    out.sort(function (x, y) {
-      if (x[2] !== y[2]) return x[2] - y[2];
-      return x[3] - y[3];
-    });
+    if (ST.so) {
+      function pt(it) { var pr = PRESETS[it[0].c + (it[1] ? it[1].c : '')]; return pr ? TIER[pr[4]] : 9; }
+      out.sort(function (x, y) {
+        var px = pt(x), py = pt(y);
+        if (px !== py) return px - py;
+        if (x[2] !== y[2]) return x[2] - y[2];
+        return x[3] - y[3];
+      });
+    } else {
+      out.sort(function (x, y) {
+        if (x[2] !== y[2]) return x[2] - y[2];
+        return x[3] - y[3];
+      });
+    }
     return out;
   }
 
   /* ---------- result render ---------- */
+  function elChips(e1, b) {
+    var s = (e1 === 'm' ? '木' : '火');
+    if (b) s += (b.el === 'm' ? '木' : '火');
+    return '<span class="chip elchip">' + s + '</span>';
+  }
+
+  function hlQuote(text, c1, c2) {
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      out += (ch === c1 || ch === c2) ? '<b>' + ch + '</b>' : ch;
+    }
+    return out;
+  }
+
+  function citeTail(pr) {
+    var tail = '《' + pr[0] + '》' + (pr[1] || '');
+    if (pr[2]) tail += ' ' + pr[2];
+    return tail;
+  }
+
+  function citeText(pr) {
+    return pr[3] + ' -- ' + citeTail(pr);
+  }
+
+  function rowHeight(item) {
+    var pr = PRESETS[item[0].c + (item[1] ? item[1].c : '')];
+    if (!pr) return 72;
+    var s = citeText(pr), w = 0;
+    for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 13 : 7;
+    return w > 365 ? 112 : 94;
+  }
+
   function itemHtml(item, top) {
     var a = item[0], b = item[1];
     var name = a.c + (b ? b.c : '');
     var on = FAV.has(name);
-    var el = (a.el === 'm' ? '木' : '火') + (b ? (b.el === 'm' ? '木' : '火') : '');
-    return '<li style="top:' + top + 'px"><div class="item-content"><div class="item-inner">' +
+    var pr = PRESETS[name];
+    var cite = pr ? hlQuote(pr[3], a.c, b ? b.c : '') + ' -- ' + citeTail(pr) : '';
+    var hh = rowHeight(item);
+    return '<li style="top:' + top + 'px;height:' + hh + 'px"><div class="item-content"><div class="item-inner">' +
       '<div class="item-title-row"><div class="item-title">黄' + name + '</div>' +
-      '<div class="item-after">' + item[3] + ' 画' +
-      '<a class="link starbtn" data-n="' + name + '" style="margin-left:14px;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
-      '</div></div>' +
-      '<div class="item-subtitle">' + a.py + (b ? ' ' + b.py : '') + ' · ' + el + '</div>' +
+      '<a class="link starbtn" data-n="' + name + '" style="margin-left:auto;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
+      '</div>' +
+      '<div class="item-subtitle">' + a.py + (b ? ' ' + b.py : '') + elChips(a.el, b) + '<span class="chip elchip chip-stroke">' + item[3] + ' 画</span></div>' +
+      (cite ? '<div class="item-text">' + cite + '</div>' : '') +
       '</div></div></li>';
   }
 
@@ -310,7 +374,11 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     if (!wrap) return;
     var items = d.items || [];
     var h = '', i;
-    for (i = 0; i < items.length; i++) h += itemHtml(items[i], d.topPosition + i * ITEM_H);
+    var y = d.topPosition;
+    for (i = 0; i < items.length; i++) {
+      h += itemHtml(items[i], y);
+      y += rowHeight(items[i]);
+    }
     wrap.style.height = d.listHeight + 'px';
     wrap.innerHTML = h;
   }
@@ -340,7 +408,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   vl = app.virtualList.create({
     el: '#vl',
     items: first,
-    height: ITEM_H,
+    height: rowHeight,
     rowsBefore: 8,
     rowsAfter: 10,
     renderExternal: renderExternal,
@@ -415,6 +483,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
         var v = b.getAttribute('data-v');
         var on;
         if (bk) on = !!ST.p[bk];
+        else if (k === 'pt') on = +v === ST.pt;
+        else if (k === 'so') on = +v === ST.so;
         else if (+v === 0) on = ST[k].length === 0;
         else on = ST[k].indexOf(+v) >= 0;
         b.classList.toggle('button-active', on);
@@ -484,7 +554,9 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
       } else {
         var k = btn.closest('.segmented').getAttribute('data-k');
         var v = +btn.getAttribute('data-v');
-        if (v === 0) ST[k] = [];
+        if (k === 'pt') ST.pt = v;
+        else if (k === 'so') ST.so = v;
+        else if (v === 0) ST[k] = [];
         else {
           var i = ST[k].indexOf(v);
           if (i >= 0) ST[k].splice(i, 1); else ST[k].push(v);
@@ -573,6 +645,7 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     }).join('');
     favEmptyEl.hidden = names.length > 0;
   }
+
 
   document.getElementById('open-fav').addEventListener('click', function () {
     renderFavList();
