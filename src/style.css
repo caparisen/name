@@ -46,7 +46,7 @@ button, input, textarea, select { font-family: inherit; }
 #vl .item-text { color: #6b7280; font-size: 13px; line-height: 18px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 #vl .item-inner { padding-top: 8px; padding-bottom: 8px; }.chip.elchip.chip-stroke { background: #dde8fb; color: #2f66b3; margin-left: 6px; }
-#vl .item-text b { font-weight: 600; color: #111; text-decoration: underline; }
+.item-text b { font-weight: 600; color: #111; text-decoration: underline; }
 .src-note { margin: 0; font-size: 12px; line-height: 1.7; color: #6b7280; }
 .dialog-textarea { width: 100%; min-height: 96px; border: 0; background: transparent; font-size: 15px; color: #000; resize: none; outline: none; }
 #fav-panel .page-content { padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom)); }
