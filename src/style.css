@@ -85,3 +85,12 @@ button, input, textarea, select { font-family: inherit; }
 .dark #vl .item-text, .dark .src-note { color: #9aa1ac; }
 .dark .item-text b { color: #f3f4f6; }
 .dark .chip.elchip.chip-stroke { background: #24324a; color: #9db9e8; }
+/* ---------- dark: theme tokens ---------- */
+.dark {
+  --f7-theme-color: #f2f3f5;
+  --f7-theme-color-rgb: 242, 243, 245;
+  --f7-theme-color-shade: #cfd0d4;
+  --f7-theme-color-tint: #ffffff;
+}
+.dark .segmented .button-active,
+.dark .button-fill { color: #000; }
