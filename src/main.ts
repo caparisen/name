@@ -1,2 +1,2 @@
-import './app.js';
+import './app';
 import './style.css';

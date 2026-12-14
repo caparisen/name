@@ -14,10 +14,6 @@ button, input, textarea, select { font-family: inherit; }
 
 .filter-sheet { --f7-sheet-height: 88%; }
 
-/* F7 的 virtual-list.css 是空的；renderExternal 需要自己定位每行 */
-.virtual-list > ul { position: relative; }
-.virtual-list li { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
-
 /* 两处 label + 控件同一行的排版 */
 
 /* 9 列网格里按钮不能带左右内边距 */

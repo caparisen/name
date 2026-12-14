@@ -1,15 +1,17 @@
 {
   "devDependencies": {
     "gh-pages": "^6.3.0",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
   "dependencies": {
     "framework7": "^9.4.0"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
     "deploy": "vite build && gh-pages -d dist -m deploy",
-    "release": "vite build && node scripts/copy-dist.mjs"
+    "release": "npm run build && node scripts/copy-dist.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "type": "module"
 }
