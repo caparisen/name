@@ -714,6 +714,8 @@ const pageContentElement = requireElement<HTMLElement>('#content');
 
 interface SizableVirtualList extends VirtualListTypes.VirtualList {
   setListSize(autoHeightRerender?: boolean): void;
+  heights?: number[];
+  heightsCalculated?: number[];
 }
 
 let virtualList: SizableVirtualList | null = null;
@@ -729,7 +731,13 @@ function sizeNavbar(): void {
 
 function applyFilters(resetScroll = false, skipUrl = false): void {
   const items = buildNameItems();
-  virtualList?.replaceAllItems(items);
+  if (virtualList) {
+    virtualList.replaceAllItems(items);
+    virtualList.heights = [];
+    virtualList.heightsCalculated = [];
+    virtualList.setListSize();
+    virtualList.update();
+  }
   totalCountElement.textContent = `（${items.length.toLocaleString('en-US')}）`;
   sizeNavbar();
   emptyStateElement.hidden = items.length > 0;
