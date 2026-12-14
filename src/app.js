@@ -403,23 +403,27 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     return pr[3] + ' -- ' + citeTail(pr);
   }
 
-  function entryLines(pr) {
+  function availWidth(el) {
+    var w = el ? el.clientWidth : 0;
+    if (!w) w = Math.min(window.innerWidth, 393);
+    return w - 34;
+  }
+
+  function entryLines(pr, avail) {
     var s = citeText(pr), w = 0;
     for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 13 : 7;
-    var el = document.getElementById('vl');
-    var avail = (el ? el.clientWidth : 393) - 34;
     return w > avail ? 2 : 1;
   }
 
-  function rowHeight(item) {
+  function rowHeight(item, avail) {
     var arr = PRESETS[item[0].c + (item[1] ? item[1].c : '')];
     if (!arr) return 72;
     var h = 72;
-    for (var i = 0; i < arr.length; i++) h += 4 + 18 * entryLines(arr[i]);
+    for (var i = 0; i < arr.length; i++) h += 4 + 18 * entryLines(arr[i], avail);
     return h;
   }
 
-  function itemHtml(item, top) {
+  function itemHtml(item, top, avail) {
     var a = item[0], b = item[1];
     var name = a.c + (b ? b.c : '');
     var on = FAV.has(name);
@@ -430,8 +434,9 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
         cite += '<div class="item-text">' + hlQuote(pr[ci][3], a.c, b ? b.c : '') + ' -- ' + citeTail(pr[ci]) + '</div>';
       }
     }
-    var hh = rowHeight(item);
-    return '<li style="top:' + top + 'px;height:' + hh + 'px"><div class="item-content"><div class="item-inner">' +
+    var hh = rowHeight(item, avail);
+    var sty = (top === null) ? '' : ' style="top:' + top + 'px;height:' + hh + 'px"';
+    return '<li' + sty + '><div class="item-content"><div class="item-inner">' +
       '<div class="item-title-row"><div class="item-title">黄' + name + '</div>' +
       '<a class="link starbtn" data-n="' + name + '" style="margin-left:auto;color:' + (on ? '#e0a13c' : '#c9ced6') + '">' + (on ? '★' : '☆') + '</a>' +
       '</div>' +
@@ -456,9 +461,10 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
     var items = d.items || [];
     var h = '', i;
     var y = d.topPosition;
+    var avail = availWidth(listEl);
     for (i = 0; i < items.length; i++) {
-      h += itemHtml(items[i], y);
-      y += rowHeight(items[i]);
+      h += itemHtml(items[i], y, avail);
+      y += rowHeight(items[i], avail);
     }
     wrap.style.height = d.listHeight + 'px';
     wrap.innerHTML = h;
@@ -727,9 +733,10 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
   function renderFavList() {
     var names = Array.from(FAV);
     var html = '';
+    var avail = availWidth(favListEl);
     names.forEach(function (n) {
       var item = favItem(n);
-      if (item) html += itemHtml(item, 0);
+      if (item) html += itemHtml(item, null, avail);
     });
     favListEl.innerHTML = html;
     favEmptyEl.hidden = names.length > 0;
@@ -738,8 +745,8 @@ Framework7.use([Sheet, VirtualList, Range, Toggle, Panel, SmartSelect, Searchbar
 
 
   document.getElementById('open-fav').addEventListener('click', function () {
-    renderFavList();
     app.panel.open('#fav-panel');
+    requestAnimationFrame(renderFavList);
   });
   document.getElementById('fav-share').addEventListener('click', function () {
     if (!FAV.size) { toast('还没有收藏'); return; }
