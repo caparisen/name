@@ -1217,3 +1217,33 @@ requireElement<HTMLSelectElement>('#fix2').addEventListener('change', (event) =>
 
 fillFixedCharacterSelects();
 syncControlsWithFilters();
+
+/* ---------- smart select: move searchbar to a bottom toolbar ---------- */
+
+function relocateSmartSelectSearchbar(): void {
+  const popup = document.querySelector<HTMLElement>('.smart-select-popup');
+  if (!popup) return;
+  const form = popup.querySelector<HTMLElement>('.navbar .subnavbar .searchbar');
+  if (!form) return;
+  const page = popup.querySelector<HTMLElement>('.smart-select-page');
+  if (!page) return;
+  form.remove();
+  popup.querySelector('.navbar .subnavbar')?.remove();
+  page.classList.remove('page-with-subnavbar');
+
+  let toolbar = page.querySelector<HTMLElement>('.smart-select-search-toolbar');
+  if (!toolbar) {
+    toolbar = document.createElement('div');
+    toolbar.className = 'toolbar toolbar-bottom smart-select-search-toolbar';
+    const inner = document.createElement('div');
+    inner.className = 'toolbar-inner';
+    toolbar.appendChild(inner);
+    page.appendChild(toolbar);
+  }
+  const inner = toolbar.querySelector<HTMLElement>('.toolbar-inner');
+  if (inner) inner.appendChild(form);
+}
+
+document
+  .querySelectorAll<HTMLElement>('.item-link.smart-select')
+  .forEach((element) => element.addEventListener('smartselect:open', relocateSmartSelectSearchbar));

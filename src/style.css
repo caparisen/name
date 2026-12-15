@@ -136,3 +136,6 @@ div.list-end {
 .chip {
     font-size: smaller;
 }
+.smart-select-popup .page-content {
+  padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom));
+}
