@@ -21,7 +21,7 @@ const css = await readFile(path.join(distDir, cssMatch[0]), 'utf8');
 const requiredCssMarkers = [
   '--f7-font-family',
   'work-sans-medium',
-  '.chip.elchip',
+  '.chip-label',
   '.row-alt',
   '#fav-panel',
   'list-end',

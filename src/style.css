@@ -24,6 +24,9 @@ select {
 
 .starbtn {
   position: relative;
+  font-size: 2em;
+  position: absolute;
+  right: 0;
 }
 .starbtn::after {
   content: "";
@@ -38,9 +41,6 @@ select {
   z-index: 15000;
 }
 
-.chip.elchip.chip-stroke {
-  margin-left: 6px;
-}
 .item-text b {
   font-weight: 600;
   text-decoration: underline;
@@ -91,7 +91,6 @@ select {
   background: rgba(255, 255, 255, 0.06);
 }
 
-
 div.list-end {
   margin-top: calc(-1 * var(--f7-list-margin-vertical) / 2);
   margin-inline: 0;
@@ -100,7 +99,7 @@ div.list-end {
   vertical-align: middle;
   line-height: 0;
   text-align: center;
-  opacity: .2;
+  opacity: 0.2;
   &::before {
     content: "END";
     border-style: solid;
@@ -115,4 +114,25 @@ div.list-end {
     width: auto;
     padding: 0 1em;
   }
+}
+
+.item-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chip:not(:last-child) {
+  margin-inline-end: 0.5em;
+}
+
+.chip:not(:first-child) {
+  margin-inline-start: 0.5em;
+}
+
+.chip + .chip {
+  margin-inline-start: 0;
+}
+.chip {
+    font-size: smaller;
 }

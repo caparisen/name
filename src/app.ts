@@ -658,7 +658,7 @@ function nameOf(item: NameItem): string {
 function renderElementChips(first: ElementKind, second: Character | null): string {
   let label = first === 'm' ? '木' : '火';
   if (second) label += second.element === 'm' ? '木' : '火';
-  return `<span class="chip elchip">${label}</span>`;
+  return `<span class="chip"><span class="chip-label">${label}</span></span>`;
 }
 
 function highlightQuote(text: string, first: string, second: string): string {
@@ -694,14 +694,14 @@ function renderNameRow(item: NameItem): string {
   const star = favorite ? '★' : '☆';
 
   return (
-    `<li${item.striped ? ' class="row-alt"' : ''} data-virtual-list-index="${item.index}"><div class="item-content"><div class="item-media">${item.index + 1}</div><div class="item-inner">` +
+    `<li${item.striped ? ' class="row-alt"' : ''} data-virtual-list-index="${item.index}"><div class="item-content"><div class="item-inner">` +
     '<div class="item-title-row">' +
-    `<div class="item-title">黄${name}</div>` +
+    `<div class="item-title"><span class="chip chip-outline"><span class="chip-label">${item.index + 1}</span></span><span>黄${name}</span></div>` +
     `<a class="link starbtn" data-n="${name}" style="margin-left:auto;color:${starColor}">${star}</a>` +
     '</div>' +
-    `<div class="item-subtitle">${first.pinyin}${second ? ` ${second.pinyin}` : ''}` +
+    `<div class="item-subtitle"><span>${first.pinyin}${second ? ` ${second.pinyin}` : ''}</span>` +
     `${renderElementChips(first.element, second)}` +
-    `<span class="chip elchip chip-stroke">${item.strokes} 画</span></div>` +
+    `<span class="chip chip-stroke"><span class="chip-label">${item.strokes} 画</span></span></div>` +
     citations +
     '</div></div></li>'
   );
