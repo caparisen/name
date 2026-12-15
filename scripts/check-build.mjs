@@ -24,7 +24,7 @@ const requiredCssMarkers = [
   '.chip.elchip',
   '.row-alt',
   '#fav-panel',
-  '#search-toolbar',
+  'list-end',
 ];
 
 const missing = requiredCssMarkers.filter((marker) => !css.includes(marker));
