@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(ROOT, "corpus.manifest.json")
 CACHE = os.path.join(ROOT, "cache")
 OUT = os.path.join(ROOT, "..", "src", "presets.json")
-POOL = os.path.join(ROOT, "..", "src", "pool.js")
+POOL = os.path.join(ROOT, "..", "src", "pool.ts")
 
 SPLIT = re.compile(r"[，。；！？：、\n\r\t（）《》「」“”…—·]")
 
@@ -37,7 +37,7 @@ def load_json(path):
 
 
 def clauses_of(text):
-    return [p.strip() for p in SPLIT.split(text) if len(p.strip()) >= 2]
+    return [p.strip() for p in SPLIT.split(text) if 2 <= len(p.strip()) <= 40]
 
 
 NARR = set("的了着道说曰云便却都就又把被将给对从向与和同及并且但因为所以如果时们你他她它这那怎什")
@@ -147,10 +147,11 @@ def units_text(path):
 
 
 def load_pool():
-    raw = open(POOL, encoding="utf-8").read().strip()
-    if raw.startswith("export default"):
-        raw = raw[len("export default"):]
-    pool = json.loads(raw.strip().rstrip(";"))
+    raw = open(POOL, encoding="utf-8").read()
+    assignment = raw.index("const pool")
+    start = raw.index("[", raw.index("=", assignment))
+    end = raw.index("];", start)
+    pool = json.loads(raw[start:end + 1])
     return {r[0]: r[1] for r in pool}  # char -> element
 
 

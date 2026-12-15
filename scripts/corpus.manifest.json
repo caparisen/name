@@ -480,6 +480,190 @@
       "rank": 26.4,
       "parser": "novel",
       "book": "西遊記"
+    },
+    {
+      "parser": "text",
+      "book": "孫子",
+      "rank": 19.01,
+      "files": [
+        "cb/子书_孫子.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "吳子",
+      "rank": 19.02,
+      "files": [
+        "cb/子书_吴子兵法.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "六韜",
+      "rank": 19.03,
+      "files": [
+        "cb/子书_六韬.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "慎子",
+      "rank": 19.04,
+      "files": [
+        "cb/子书_慎子.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "公孫龍子",
+      "rank": 19.05,
+      "files": [
+        "cb/子书_公孙龙子.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "春秋繁露",
+      "rank": 19.06,
+      "files": [
+        "cb/儒学_春秋繁露.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "近思錄",
+      "rank": 19.07,
+      "files": [
+        "cb/儒学_近思錄.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "傳習錄",
+      "rank": 19.08,
+      "files": [
+        "cb/儒学_傳習錄.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "維摩詰經",
+      "rank": 19.09,
+      "files": [
+        "cb/佛教_维摩诘经.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "古詩源",
+      "rank": 19.1,
+      "files": [
+        "cb/总集_古诗源.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "西廂記",
+      "rank": 19.11,
+      "files": [
+        "cb/戏剧_西厢记.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "牡丹亭",
+      "rank": 19.12,
+      "files": [
+        "cb/戏剧_牡丹亭.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "長生殿",
+      "rank": 19.13,
+      "files": [
+        "cb/戏剧_长生殿.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "桃花扇",
+      "rank": 19.14,
+      "files": [
+        "cb/戏剧_桃花扇.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "全唐五代詞",
+      "rank": 30.1,
+      "files": [
+        "cb/总集_全唐五代词.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "詞綜",
+      "rank": 30.11,
+      "files": [
+        "cb/总集_词综.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "全金元詞",
+      "rank": 30.12,
+      "files": [
+        "cb/总集_全金元词.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "元曲選",
+      "rank": 30.13,
+      "files": [
+        "cb/总集_元曲选.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "先秦漢魏晉南北朝詩",
+      "rank": 30.14,
+      "files": [
+        "cb/总集_先秦汉魏晋南北朝诗.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "朱子語類",
+      "rank": 30.15,
+      "files": [
+        "cb/儒学_朱子语类.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "夢溪筆談",
+      "rank": 30.16,
+      "files": [
+        "cb/杂论_梦溪笔谈.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "困學紀聞",
+      "rank": 30.17,
+      "files": [
+        "cb/杂论_困学纪闻.txt"
+      ]
+    },
+    {
+      "parser": "text",
+      "book": "日知錄",
+      "rank": 30.18,
+      "files": [
+        "cb/述学_日知錄.txt"
+      ]
     }
   ]
 }

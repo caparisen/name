@@ -10,8 +10,9 @@
   "scripts": {
     "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
     "deploy": "vite build && gh-pages -d dist -m deploy",
-    "release": "npm run build && node scripts/copy-dist.mjs",
-    "typecheck": "tsc --noEmit"
+    "release": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite"
   },
   "type": "module"
 }

@@ -197,7 +197,7 @@ const tierRank: Record<NameTier, number> = { 连用: 0, 同句: 1, 邻句: 2 };
 const bookDisplayOrder: string[] = [
   '诗经', '楚辞', '周易', '尚書', '禮記', '春秋左傳', '周禮', '儀禮', '孝經', '春秋穀梁傳',
   '論語', '孟子', '大學', '中庸', '道德經', '莊子', '荀子', '韓非子', '淮南子', '列子',
-  '墨子', '管子', '吕氏春秋', '商君書', '晏子春秋', '昭明文選', '樂府詩集', '玉臺新詠',
+  '墨子', '管子', '吕氏春秋', '商君書', '晏子春秋', '孫子', '吳子', '六韜', '慎子', '公孫龍子', '春秋繁露', '近思錄', '傳習錄', '維摩詰經', '古詩源', '西廂記', '牡丹亭', '長生殿', '桃花扇', '全唐五代詞', '詞綜', '全金元詞', '元曲選', '先秦漢魏晉南北朝詩', '朱子語類', '夢溪筆談', '困學紀聞', '日知錄', '昭明文選', '樂府詩集', '玉臺新詠',
   '世說新語', '文心雕龍', '史記', '漢書', '顏氏家訓', '金剛經', '六祖壇經', '花間集',
   '南唐二主詞', '古文觀止', '唐詩三百首', '紅樓夢', '三國演義', '水滸傳', '西遊記',
   '千家詩', '聲律啟蒙', '宋詞三百首', '全唐詩', '全宋詞', '元曲', '納蘭詞', '曹操詩',
@@ -694,9 +694,9 @@ function renderNameRow(item: NameItem): string {
   const star = favorite ? '★' : '☆';
 
   return (
-    `<li${item.striped ? ' class="row-alt"' : ''} data-virtual-list-index="${item.index}"><div class="item-content"><div class="item-inner">` +
+    `<li${item.striped ? ' class="row-alt"' : ''} data-virtual-list-index="${item.index}"><div class="item-content"><div class="item-media">${item.index + 1}</div><div class="item-inner">` +
     '<div class="item-title-row">' +
-    `<div class="item-title"><span>${item.index + 1}</span> 黄${name}</div>` +
+    `<div class="item-title">黄${name}</div>` +
     `<a class="link starbtn" data-n="${name}" style="margin-left:auto;color:${starColor}">${star}</a>` +
     '</div>' +
     `<div class="item-subtitle">${first.pinyin}${second ? ` ${second.pinyin}` : ''}` +
@@ -712,6 +712,7 @@ function renderNameRow(item: NameItem): string {
 const nameListElement = requireElement<HTMLElement>('#vl');
 const totalCountElement = requireElement<HTMLElement>('#total');
 const emptyStateElement = requireElement<HTMLElement>('#empty');
+const endLineElement = requireElement<HTMLElement>('#list-end');
 const pageContentElement = requireElement<HTMLElement>('#content');
 
 interface SizableVirtualList extends VirtualListTypes.VirtualList {
@@ -740,6 +741,7 @@ function applyFilters(resetScroll = false, skipUrl = false): void {
   sizeNavbar();
   emptyStateElement.hidden = items.length > 0;
   nameListElement.style.display = items.length > 0 ? '' : 'none';
+  endLineElement.style.display = items.length > 0 ? '' : 'none';
   if (resetScroll) {
     pageContentElement.scrollTop = 0;
     pageContentElement.scrollTo(0, 0);
@@ -931,6 +933,7 @@ function syncControlsWithFilters(): void {
 
 const favoriteListElement = requireElement<HTMLElement>('#fav-list ul');
 const favoriteEmptyElement = requireElement<HTMLElement>('#fav-empty');
+const favoriteEndLineElement = requireElement<HTMLElement>('#list-end-fav');
 
 function favoriteToNameItem(name: string, index: number): NameItem | null {
   const first = charactersByChar[name.charAt(0)];
@@ -957,6 +960,7 @@ function renderFavoriteList(): void {
     })
     .join('');
   favoriteEmptyElement.hidden = names.length > 0;
+  favoriteEndLineElement.style.display = names.length > 0 ? '' : 'none';
   updateFavoriteBadge();
 }
 
@@ -989,6 +993,7 @@ document.fonts.ready.then(relayoutList);
 
 emptyStateElement.hidden = initialItems.length > 0;
 nameListElement.style.display = initialItems.length > 0 ? '' : 'none';
+endLineElement.style.display = initialItems.length > 0 ? '' : 'none';
 
 /* ---------- searchbar ---------- */
 

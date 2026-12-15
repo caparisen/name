@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317191c'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='sans-serif'>黄</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 </head>
-<body>
+<body class="color-blue">
 <div id="app">
   <div class="view view-main view-init">
     <div class="page">
@@ -26,6 +26,7 @@
       <div class="page-content" id="content">
         <div class="searchbar-backdrop"></div>
         <div class="list virtual-list media-list  list-dividers-ios" id="vl"></div>
+        <div class="list-end" id="list-end"></div>
         <div class="block" id="empty" hidden>没有符合条件的组合</div>
       </div>
       <div class="toolbar toolbar-bottom" id="search-toolbar">
@@ -60,6 +61,7 @@
         <div class="page-content">
 
           <div class="list media-list inset list-dividers-ios" id="fav-list"><ul></ul></div>
+          <div class="list-end" id="list-end-fav"></div>
           <div class="block" id="fav-empty">还没有收藏</div>
         </div>
         <div class="toolbar toolbar-bottom">

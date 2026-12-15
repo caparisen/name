@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-const distDir = 'dist';
+const distDir = '.';
 const indexPath = path.join(distDir, 'index.html');
 
 if (!existsSync(indexPath)) {
