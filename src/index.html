@@ -1,264 +1,357 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta name="format-detection" content="telephone=no">
-<title>黄姓取名</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317191c'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='sans-serif'>黄</text></svg>">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-</head>
-<body class="color-blue">
-<div id="app">
-  <div class="view view-main view-init">
-    <div class="page">
-      <div class="navbar" id="navbar">
-        <div class="navbar-bg"></div>
-        <div class="navbar-inner">
-          <div class="title">黄姓取名<span class="cnt" id="total">（0）</span></div>
-          <div class="right">
-            <a class="link" id="open-fav"><span>收藏</span><span class="badge" id="fav-count" hidden></span></a>
-          </div>
-        </div>
-      </div>
-
-      <div class="page-content" id="content">
-        <div class="searchbar-backdrop"></div>
-        <div class="list virtual-list media-list  list-dividers-ios" id="vl"></div>
-        <div class="list-end" id="list-end"></div>
-        <div class="block" id="empty" hidden>没有符合条件的组合</div>
-      </div>
-      <div class="toolbar toolbar-bottom" id="search-toolbar">
-        <div class="toolbar-inner">
-          <form class="searchbar" id="search">
-            <div class="searchbar-inner">
-              <div class="searchbar-input-wrap">
-                <input type="search" placeholder="搜索名字或拼音">
-                <i class="searchbar-icon"></i>
-                <span class="input-clear-button"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>黄姓取名</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317191c'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='sans-serif'>黄</text></svg>"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  </head>
+  <body class="color-blue">
+    <div id="app">
+      <div class="view view-main view-init">
+        <div class="page">
+          <div class="navbar" id="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner">
+              <div class="title">
+                黄姓取名<span class="cnt" id="total">（0）</span>
+              </div>
+              <div class="right">
+                <a class="link" id="open-fav"
+                  ><span>收藏</span
+                  ><span class="badge" id="fav-count" hidden></span
+                ></a>
               </div>
             </div>
-          </form>
-          <div class="toolbar-pane">
-            <a class="link" id="open-filter">筛选</a>
+          </div>
+
+          <div class="page-content" id="content">
+            <div class="searchbar-backdrop"></div>
+            <div
+              class="list virtual-list media-list list-dividers-ios"
+              id="vl"
+            ></div>
+            <div class="list-end" id="list-end"></div>
+            <div class="block" id="empty" hidden>没有符合条件的组合</div>
+          </div>
+          <div class="toolbar toolbar-bottom" id="search-toolbar">
+            <div class="toolbar-inner">
+              <form class="searchbar" id="search">
+                <div class="searchbar-inner">
+                  <div class="searchbar-input-wrap">
+                    <input type="search" placeholder="搜索名字或拼音" />
+                    <i class="searchbar-icon"></i>
+                    <span class="input-clear-button"></span>
+                  </div>
+                </div>
+              </form>
+              <div class="toolbar-pane">
+                <a class="link" id="open-filter">筛选</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="panel panel-right panel-cover" id="fav-panel">
-    <div class="view">
-      <div class="page">
-        <div class="navbar">
-          <div class="navbar-bg"></div>
-          <div class="navbar-inner">
-            <div class="title">收藏</div>
-            <div class="right"><a class="link panel-close">关闭</a></div>
+      <div class="panel panel-right panel-cover" id="fav-panel">
+        <div class="view">
+          <div class="page">
+            <div class="navbar">
+              <div class="navbar-bg"></div>
+              <div class="navbar-inner">
+                <div class="title">收藏</div>
+                <div class="right"><a class="link panel-close">关闭</a></div>
+              </div>
+            </div>
+            <div class="page-content">
+              <div
+                class="list media-list inset list-dividers-ios"
+                id="fav-list"
+              >
+                <ul></ul>
+              </div>
+              <div class="list-end" id="list-end-fav"></div>
+              <div class="block" id="fav-empty">还没有收藏</div>
+            </div>
+            <div class="toolbar toolbar-bottom">
+              <div class="toolbar-inner">
+                <div class="toolbar-pane">
+                  <a class="link" id="fav-share">分享</a>
+                  <a class="link" id="fav-export">导出</a>
+                  <a class="link" id="fav-import">导入</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="page-content">
+      </div>
 
-          <div class="list media-list inset list-dividers-ios" id="fav-list"><ul></ul></div>
-          <div class="list-end" id="list-end-fav"></div>
-          <div class="block" id="fav-empty">还没有收藏</div>
-        </div>
+      <div class="sheet-modal filter-sheet" id="sheet">
         <div class="toolbar toolbar-bottom">
           <div class="toolbar-inner">
             <div class="toolbar-pane">
-              <a class="link" id="fav-share">分享</a>
-              <a class="link" id="fav-export">导出</a>
-              <a class="link" id="fav-import">导入</a>
+              <a class="link" id="btn-reset">重置</a>
+              <a class="link" id="btn-done">完成</a>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="sheet-modal filter-sheet" id="sheet">
-    <div class="toolbar toolbar-bottom">
-      <div class="toolbar-inner">
-        <div class="toolbar-pane">
-          <a class="link" id="btn-reset">重置</a>
-          <a class="link" id="btn-done">完成</a>
-        </div>
-      </div>
-    </div>
-    <div class="sheet-modal-inner">
-      <div class="swipe-handler"></div>
-      <div class="page-content">
-        <div class="block-title">组合方式</div>
-        <div class="block block-strong">
-          <div class="segmented segmented-raised" id="patterns">
-            <button class="button" data-k="fm">火+木</button>
-            <button class="button" data-k="mf">木+火</button>
-            <button class="button" data-k="mm">木+木</button>
-            <button class="button" data-k="sg">单个木字</button>
-          </div>
-        </div>
-
-        <div class="block-title">固定字</div>
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">第一个字</div>
-                <div class="item-after">
-                  <div class="smart-select fixwrap" data-open-in="popup" data-close-on-select="true" data-searchbar="true" data-searchbar-placeholder="搜索字" data-sheet-close-link-text="完成" data-page-title="第一个字"><select id="fix1"></select><div class="item-after" id="fix1-text">不限</div></div>
-                </div>
-              </div></div>
-            </li>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">第二个字</div>
-                <div class="item-after">
-                  <div class="smart-select fixwrap" data-open-in="popup" data-close-on-select="true" data-searchbar="true" data-searchbar-placeholder="搜索字" data-sheet-close-link-text="完成" data-page-title="第二个字"><select id="fix2"></select><div class="item-after" id="fix2-text">不限</div></div>
-                </div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="block-title">出处</div>
-        <div class="block block-strong">
-          <div class="segmented segmented-raised" data-k="pt">
-            <button class="button" data-v="-1">不限</button>
-            <button class="button" data-v="0">连用</button>
-            <button class="button" data-v="1">同句</button>
-            <button class="button" data-v="2">邻句</button>
-          </div>
-          <div class="segmented segmented-raised" data-k="so" style="margin-top:8px">
-            <button class="button" data-v="0">默认排序</button>
-            <button class="button" data-v="1">出处优先</button>
-          </div>
-        </div>
-
-        <div class="block block-strong block-outline inset">
-          <p class="src-note" id="src-note"></p>
-        </div>
-
-        <div class="block-title">第一字声调</div>        <div class="block block-strong">
-          <div class="segmented segmented-raised" data-k="t1">
-            <button class="button" data-v="0">不限</button>
-            <button class="button enlarged-text" data-v="1">ˉ</button>
-            <button class="button enlarged-text" data-v="2">ˊ</button>
-            <button class="button enlarged-text" data-v="3">ˇ</button>
-            <button class="button enlarged-text" data-v="4">ˋ</button>
-          </div>
-        </div>
-
-        <div class="block-title">第二字声调</div>
-        <div class="block block-strong">
-          <div class="segmented segmented-raised" data-k="t2">
-            <button class="button" data-v="0">不限</button>
-            <button class="button enlarged-text" data-v="1">ˉ</button>
-            <button class="button enlarged-text" data-v="2">ˊ</button>
-            <button class="button enlarged-text" data-v="3">ˇ</button>
-            <button class="button enlarged-text" data-v="4">ˋ</button>
-          </div>
-        </div>
-
-        <div class="block-title">笔画</div>
-        <div class="list media-list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title-row">
-                  <div class="item-title">单字</div>
-                  <div class="item-after" id="sv">–</div>
-                </div>
-                <div class="range-slider" id="s-range"></div>
-              </div></div>
-            </li>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title-row">
-                  <div class="item-title">两字合计</div>
-                  <div class="item-after" id="tv">–</div>
-                </div>
-                <div class="range-slider" id="t-range"></div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content">
-                <div class="item-inner">
-                  <div class="item-title">只看收藏</div>
-                  <div class="item-after">
-                    <label class="toggle"><input type="checkbox" id="onlyfav"><span class="toggle-icon"></span></label>
-                  </div>
-                </div>
+        <div class="sheet-modal-inner">
+          <div class="swipe-handler"></div>
+          <div class="page-content">
+            <div class="block-title">组合方式</div>
+            <div class="block block-strong">
+              <div class="segmented segmented-raised" id="patterns">
+                <button class="button" data-k="fm">火+木</button>
+                <button class="button" data-k="mf">木+火</button>
+                <button class="button" data-k="mm">木+木</button>
+                <button class="button" data-k="sg">单个木字</button>
               </div>
-            </li>
-          </ul>
-        </div>
+            </div>
 
-        <div class="block-title">候选字</div>
-        <div class="block-header">点字单独屏蔽，也可以整组屏蔽</div>
+            <div class="block-title">固定字</div>
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <a
+                    class="item-link smart-select"
+                    data-open-in="popup"
+                    data-close-on-select="true"
+                    data-searchbar="true"
+                    data-searchbar-placeholder="搜索字"
+                    data-page-title="第一个字"
+                  >
+                    <select id="fix1" name="fix1"></select>
+                    <div class="item-content">
+                      <div class="item-inner">
+                        <div class="item-title">第一个字</div>
+                        <div class="item-after" id="fix1-text">不限</div>
+                      </div>
+                    </div>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="item-link smart-select"
+                    data-open-in="popup"
+                    data-close-on-select="true"
+                    data-searchbar="true"
+                    data-searchbar-placeholder="搜索字"
+                    data-page-title="第二个字"
+                  >
+                    <select id="fix2" name="fix2"></select>
+                    <div class="item-content">
+                      <div class="item-inner">
+                        <div class="item-title">第二个字</div>
+                        <div class="item-after" id="fix2-text">不限</div>
+                      </div>
+                    </div>
+                  </a>
+                </li>
+              </ul>
+            </div>
 
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">属木</div>
-                <div class="item-after"><label class="toggle"><input type="checkbox" data-g="wood"><span class="toggle-icon"></span></label></div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-        <div class="block"><div class="grid grid-cols-9 grid-gap" data-grid="wood"></div></div>
+            <div class="block-title">出处</div>
+            <div class="block block-strong">
+              <div class="segmented segmented-raised" data-k="pt">
+                <button class="button" data-v="-1">不限</button>
+                <button class="button" data-v="0">连用</button>
+                <button class="button" data-v="1">同句</button>
+                <button class="button" data-v="2">邻句</button>
+              </div>
+              <div
+                class="segmented segmented-raised"
+                data-k="so"
+                style="margin-top: 8px"
+              >
+                <button class="button" data-v="0">默认排序</button>
+                <button class="button" data-v="1">出处优先</button>
+              </div>
+            </div>
 
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">属火</div>
-                <div class="item-after"><label class="toggle"><input type="checkbox" data-g="fire"><span class="toggle-icon"></span></label></div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-        <div class="block"><div class="grid grid-cols-9 grid-gap" data-grid="fire"></div></div>
+            <div class="block block-strong block-outline inset">
+              <p class="src-note" id="src-note"></p>
+            </div>
 
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">女性向</div>
-                <div class="item-after"><label class="toggle"><input type="checkbox" data-g="fem"><span class="toggle-icon"></span></label></div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-        <div class="block"><div class="grid grid-cols-9 grid-gap" data-grid="fem"></div></div>
+            <div class="block-title">第一字声调</div>
+            <div class="block block-strong">
+              <div class="segmented segmented-raised" data-k="t1">
+                <button class="button" data-v="0">不限</button>
+                <button class="button enlarged-text" data-v="1">ˉ</button>
+                <button class="button enlarged-text" data-v="2">ˊ</button>
+                <button class="button enlarged-text" data-v="3">ˇ</button>
+                <button class="button enlarged-text" data-v="4">ˋ</button>
+              </div>
+            </div>
 
-        <div class="list list-dividers-ios">
-          <ul>
-            <li>
-              <div class="item-content"><div class="item-inner">
-                <div class="item-title">多音字</div>
-                <div class="item-after"><label class="toggle"><input type="checkbox" data-g="poly"><span class="toggle-icon"></span></label></div>
-              </div></div>
-            </li>
-          </ul>
-        </div>
-        <div class="block"><div class="grid grid-cols-9 grid-gap" data-grid="poly"></div></div>
+            <div class="block-title">第二字声调</div>
+            <div class="block block-strong">
+              <div class="segmented segmented-raised" data-k="t2">
+                <button class="button" data-v="0">不限</button>
+                <button class="button enlarged-text" data-v="1">ˉ</button>
+                <button class="button enlarged-text" data-v="2">ˊ</button>
+                <button class="button enlarged-text" data-v="3">ˇ</button>
+                <button class="button enlarged-text" data-v="4">ˋ</button>
+              </div>
+            </div>
 
-        <div class="block">
-          <button class="button button-outline" id="btn-clearban">清空屏蔽的字</button>
+            <div class="block-title">笔画</div>
+            <div class="list media-list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title-row">
+                        <div class="item-title">单字</div>
+                        <div class="item-after" id="sv">–</div>
+                      </div>
+                      <div class="range-slider" id="s-range"></div>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title-row">
+                        <div class="item-title">两字合计</div>
+                        <div class="item-after" id="tv">–</div>
+                      </div>
+                      <div class="range-slider" id="t-range"></div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">只看收藏</div>
+                      <div class="item-after">
+                        <label class="toggle"
+                          ><input type="checkbox" id="onlyfav" /><span
+                            class="toggle-icon"
+                          ></span
+                        ></label>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="block-title">候选字</div>
+            <div class="block-header">点字单独屏蔽，也可以整组屏蔽</div>
+
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">属木</div>
+                      <div class="item-after">
+                        <label class="toggle"
+                          ><input type="checkbox" data-g="wood" /><span
+                            class="toggle-icon"
+                          ></span
+                        ></label>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="grid grid-cols-9 grid-gap" data-grid="wood"></div>
+            </div>
+
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">属火</div>
+                      <div class="item-after">
+                        <label class="toggle"
+                          ><input type="checkbox" data-g="fire" /><span
+                            class="toggle-icon"
+                          ></span
+                        ></label>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="grid grid-cols-9 grid-gap" data-grid="fire"></div>
+            </div>
+
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">女性向</div>
+                      <div class="item-after">
+                        <label class="toggle"
+                          ><input type="checkbox" data-g="fem" /><span
+                            class="toggle-icon"
+                          ></span
+                        ></label>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="grid grid-cols-9 grid-gap" data-grid="fem"></div>
+            </div>
+
+            <div class="list list-dividers-ios">
+              <ul>
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">多音字</div>
+                      <div class="item-after">
+                        <label class="toggle"
+                          ><input type="checkbox" data-g="poly" /><span
+                            class="toggle-icon"
+                          ></span
+                        ></label>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="grid grid-cols-9 grid-gap" data-grid="poly"></div>
+            </div>
+
+            <div class="block">
+              <button class="button button-outline" id="btn-clearban">
+                清空屏蔽的字
+              </button>
+            </div>
+            <div class="block"></div>
+          </div>
         </div>
-        <div class="block"></div>
       </div>
     </div>
-  </div>
-</div>
 
-  <script type="module" src="./main.ts"></script>
-</body>
+    <script type="module" src="./main.ts"></script>
+  </body>
 </html>
