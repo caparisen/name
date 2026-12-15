@@ -70,6 +70,7 @@ interface NameItem {
   readonly second: Character | null;
   readonly pattern: number;
   readonly strokes: number;
+  index: number;
   striped: boolean;
 }
 
@@ -587,7 +588,7 @@ function buildNameItems(): NameItem[] {
     fireFirst.forEach((first) => {
       woodSecond.forEach((second) => {
         if (keepPair(first, second)) {
-          items.push({ first, second, pattern: 0, strokes: first.strokes + second.strokes, striped: false });
+          items.push({ first, second, pattern: 0, strokes: first.strokes + second.strokes, striped: false, index: 0 });
         }
       });
     });
@@ -597,7 +598,7 @@ function buildNameItems(): NameItem[] {
     woodFirst.forEach((first) => {
       fireSecond.forEach((second) => {
         if (keepPair(first, second)) {
-          items.push({ first, second, pattern: 1, strokes: first.strokes + second.strokes, striped: false });
+          items.push({ first, second, pattern: 1, strokes: first.strokes + second.strokes, striped: false, index: 0 });
         }
       });
     });
@@ -607,7 +608,7 @@ function buildNameItems(): NameItem[] {
     woodFirst.forEach((first) => {
       woodSecond.forEach((second) => {
         if (first !== second && keepPair(first, second)) {
-          items.push({ first, second, pattern: 2, strokes: first.strokes + second.strokes, striped: false });
+          items.push({ first, second, pattern: 2, strokes: first.strokes + second.strokes, striped: false, index: 0 });
         }
       });
     });
@@ -616,7 +617,7 @@ function buildNameItems(): NameItem[] {
   if (filters.patterns.single) {
     woodFirst.forEach((first) => {
       if (keepPair(first, null)) {
-        items.push({ first, second: null, pattern: 3, strokes: first.strokes, striped: false });
+        items.push({ first, second: null, pattern: 3, strokes: first.strokes, striped: false, index: 0 });
       }
     });
   }
@@ -642,6 +643,7 @@ function buildNameItems(): NameItem[] {
 
   items.forEach((item, index) => {
     item.striped = index % 2 === 1;
+    item.index = index;
   });
 
   return items;
@@ -692,9 +694,9 @@ function renderNameRow(item: NameItem): string {
   const star = favorite ? '★' : '☆';
 
   return (
-    `<li${item.striped ? ' class="row-alt"' : ''}><div class="item-content"><div class="item-inner">` +
+    `<li${item.striped ? ' class="row-alt"' : ''} data-virtual-list-index="${item.index}"><div class="item-content"><div class="item-inner">` +
     '<div class="item-title-row">' +
-    `<div class="item-title">黄${name}</div>` +
+    `<div class="item-title"><span>${item.index + 1}</span> 黄${name}</div>` +
     `<a class="link starbtn" data-n="${name}" style="margin-left:auto;color:${starColor}">${star}</a>` +
     '</div>' +
     `<div class="item-subtitle">${first.pinyin}${second ? ` ${second.pinyin}` : ''}` +
@@ -733,10 +735,6 @@ function applyFilters(resetScroll = false, skipUrl = false): void {
   const items = buildNameItems();
   if (virtualList) {
     virtualList.replaceAllItems(items);
-    virtualList.heights = [];
-    virtualList.heightsCalculated = [];
-    virtualList.setListSize();
-    virtualList.update();
   }
   totalCountElement.textContent = `（${items.length.toLocaleString('en-US')}）`;
   sizeNavbar();
@@ -934,7 +932,7 @@ function syncControlsWithFilters(): void {
 const favoriteListElement = requireElement<HTMLElement>('#fav-list ul');
 const favoriteEmptyElement = requireElement<HTMLElement>('#fav-empty');
 
-function favoriteToNameItem(name: string): NameItem | null {
+function favoriteToNameItem(name: string, index: number): NameItem | null {
   const first = charactersByChar[name.charAt(0)];
   if (!first) return null;
   const second = name.length > 1 ? (charactersByChar[name.charAt(1)] ?? null) : null;
@@ -944,6 +942,7 @@ function favoriteToNameItem(name: string): NameItem | null {
     pattern: 0,
     strokes: first.strokes + (second ? second.strokes : 0),
     striped: false,
+    index
   };
 }
 
@@ -951,7 +950,7 @@ function renderFavoriteList(): void {
   const names = Array.from(favoriteNames);
   favoriteListElement.innerHTML = names
     .map((name, index) => {
-      const item = favoriteToNameItem(name);
+      const item = favoriteToNameItem(name, index);
       if (!item) return '';
       item.striped = index % 2 === 1;
       return renderNameRow(item);
@@ -969,8 +968,6 @@ virtualList = app.virtualList.create({
   el: '#vl',
   items: initialItems,
   height: 'auto',
-  rowsBefore: 8,
-  rowsAfter: 10,
   renderItem: (item: NameItem) => renderNameRow(item),
 }) as SizableVirtualList;
 totalCountElement.textContent = `（${initialItems.length.toLocaleString('en-US')}）`;
@@ -982,11 +979,9 @@ importFavoritesFromHash();
 function relayoutList(): void {
   sizeNavbar();
   if (!virtualList) return;
-  virtualList.setListSize();
   virtualList.update();
 }
 
-[0, 300, 1000].forEach((delay) => window.setTimeout(relayoutList, delay));
 window.addEventListener('load', relayoutList);
 window.addEventListener('resize', relayoutList);
 window.addEventListener('orientationchange', () => window.setTimeout(relayoutList, 200));
